@@ -300,3 +300,6 @@ Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opend
 
 !!! info "SILAM and CFS ingest"
     Both models have two ingests for the same run to catch late arriving files.
+
+!!! info "RRFS ingest"
+    Posting is irregular on AWS (cycles arrive hours late or not at all, and the ingests fall back to NOMADS), and each ingest takes the newest cycle whose last lead exists, so all five check hourly; runs that find nothing new exit early.

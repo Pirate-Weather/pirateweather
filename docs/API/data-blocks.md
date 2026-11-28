@@ -266,6 +266,9 @@ For additional details, see [issue #3](https://github.com/alexander0042/piratewe
 #### liftedIndexMinTime
 **Only on `daily`**. The point in which the minimum `liftedIndex` occurs represented in UNIX time.
 
+#### lightningCount
+**Only on `currently`**. The number of lightning strikes within 15 kilometers (~9.3 miles) of the requested location. Used to override the thunderstorm indicies to show a thunderstorm summary and icon if non-zero.
+
 #### liquidAccumulation
 **Only on `hourly` and `daily`**. The amount of liquid precipitation expected to fall over an hour or a day expressed in centimetres or inches depending on the requested `units`. 
 

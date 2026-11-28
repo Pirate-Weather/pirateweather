@@ -384,6 +384,11 @@ components:
           type: number
           description: The distance to the nearest storm.
           example: 194.97
+        lightningCount:
+          type: integer
+          format: int32
+          description: The number of lightning strikes within 15 kilometers.
+          example: 0
         nearestStormBearing:
           type: integer
           format: int32
@@ -1362,6 +1367,10 @@ components:
               type: string
               description: The time the HRRR sub-hourly model was last updated.
               example: 2025-11-09 18Z
+            librewxr:
+              type: string
+              description: The time the LibreWXR satellite and radar was last updated.
+              example: 2026-11-28 20:40Z
             rtma_ru:
               type: string
               description: The time the RTMA-RU model was last updated.
@@ -1426,6 +1435,10 @@ components:
               type: string
               description: The time the REPS model was last updated.
               example: 2026-09-18 12Z
+            rdaqa:
+              type: string
+              description: The time the RDAQA model was last updated.
+              example: 2026-11-28 20Z
             raqdps:
               type: string
               description: The time the RAQDPS model was last updated.
@@ -1476,6 +1489,15 @@ components:
                   type: number
                   description: The longitude coordinate for the HRRR model.
                   example: -89.53
+            
+            librewxr:
+              $ref: "#/components/schemas/modelGridPoint"
+              description: The grid point used for LibreWXR.
+              example:
+                x: 2261
+                y: 1317
+                lat: 37.3
+                lon: -89.54
             nbm:
               type: object
               properties:
@@ -1679,6 +1701,14 @@ components:
                 y: 364
                 lat: 44.96
                 lon: -75.01
+            rdaqa:
+              $ref: "#/components/schemas/modelGridPoint"
+              description: The grid point used for RDAQA.
+              example:
+                x: 578
+                y: 225
+                lat: 45.01
+                lon: -74.98
             raqdps:
               $ref: "#/components/schemas/modelGridPoint"
               description: The grid point used for RAQDPS.

@@ -56,6 +56,23 @@ Alternatively, I also have a GitHub Sponsorship page set up on my [profile](http
 ## Recent Updates- Fall 2026
 Up to version 3.0.0! As always, details are available in the [changelog](https://docs.pirateweather.net/en/latest/changelog/).
 
+* Fixed an issue where the minutely preciptation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
+	* The wet bulb temperature is used to determine the type of precipitation if the model doesn't have a type.
+* Changed the precipitation type fallback to use the wet bulb temperatre fallback that CFS does per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
+	* The wet bulb temperature is used instead of typing based on air temperature and the precipitation type will be either `rain` or `snow`. This means that between -1C and 1C the type is now no longer always `sleet`.
+* Fixed an issue where some models had freezing rain classified as `sleet` and `sleet` classified as `ic`e per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+* Fixed an issue where REPS/GEPS accumulation always was classifed as the winning precipitation type per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+	* A day with 1.1 mm of total precipitation with 0.5 mm of `snow` and 0.6 mm of `rain` was classified as 1.1 mm of `ice`. Now 0.5 mm of `snow` is classified under `snow` and 0.6 mm of `rain` is classified as `rain`.
+* Fix REPS/GEPS type using the average precipitation type per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+	* Each wet member now votes for a precipitation type and the most common type wins. Ties are still broken with average accumulation and the type is mixed if second place has 1/3 of the votes of the winner. This fixes an issue where one member with a high amount of freezing rain caused the type to be ice even if more members are forecasting snow.
+* Fix the time machine summaries per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+	* The hourly summary is no longer the most common condition for the day and the daily summary now includes 12am-6am.
+* Fix duplicate alerts per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+* Fix issues with the Malaysia, Vietnam, Israel and Ireland air quality indexes per [PR #852](https://github.com/Pirate-Weather/pirate-weather-code/pull/852).
+* Use LibreWXR satellite lightning for the nearest storm parameters per [PR #848](https://github.com/Pirate-Weather/pirate-weather-code/pull/848).
+	* `lightningCount` is a new v2 currently field which indicates the number of lightning strikes within 15km of the requested location.
+	* The `lightningCount` field is used to override the stability indicators to show the thunderstorm icon.
+* Added support for the Regional Deterministic Air Quality Analysis for currenly air quality information per [PR #848](https://github.com/Pirate-Weather/pirate-weather-code/pull/848).
 * Fix an issue where GEPS and REPS types used the air temperature for precipitation type when precipitation was below 0.5 mm/h per [PR #843](https://github.com/Pirate-Weather/pirate-weather-code/pull/843).
 * Fix an issue where the daily preipitation type defaulted to ice on days where frozen precipitation was mixed with another type per [PR #842](https://github.com/Pirate-Weather/pirate-weather-code/pull/842).
 * Changed CFS precipitation type to be calculated based on the wet bulb temperature and estimate its visibility per [PR #836](https://github.com/Pirate-Weather/pirate-weather-code/pull/836) and [PR #837](https://github.com/Pirate-Weather/pirate-weather-code/pull/837).
