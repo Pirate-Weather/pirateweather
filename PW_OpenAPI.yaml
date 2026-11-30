@@ -44,7 +44,7 @@ paths:
               - 'Paris,France,1704067200'
         - name: exclude
           in: query
-          description: A comma-separated list of keys to exclude (currently, minutely, hourly, daily, day_night, flags, alerts), models (nbm, hrrr, gefs, gfs, ecmwf_ifs, dwd_mosmix, rtma_ru, aigefs, aigfs, ecmwf_aifs, raqdps, silam, hrdps, gdps, geps, reps), or detailed text summaries (summary) from the Pirate Weather forecast response. Use cmc or cmcmodels to exclude all four Canadian models. Exclude takes precedence over include-based feature flags.
+          description: A comma-separated list of keys to exclude (currently, minutely, hourly, daily, flags, alerts), models (nbm, hrrr, gefs, gfs, ecmwf_ifs, dwd_mosmix, rtma_ru, aigefs, aigfs, ecmwf_aifs, raqdps, rdaqa, silam, hrdps, gdps, geps, reps, librewxr, urma, cfs), or detailed text summaries (summary) from the Pirate Weather forecast response. The day_night block is opt-in through include=day_night_forecast, so it is not an exclude value. urma only affects Time Machine requests and cfs only affects future-date requests past the GFS range. Use cmc or cmcmodels to exclude all four Canadian models. Exclude takes precedence over include-based feature flags.
           style: form
           explode: false
           schema:
@@ -57,7 +57,6 @@ paths:
                 - minutely
                 - hourly
                 - daily
-                - day_night
                 - flags
                 - alerts
                 - nbm
@@ -79,6 +78,9 @@ paths:
                 - cmc
                 - cmcmodels
                 - librewxr
+                - rdaqa
+                - urma
+                - cfs
         - name: days
           in: query
           description: For historical requests, return 1 to 8 days of daily data. Defaults to 1 day. Hourly output defaults to days multiplied by 24 unless hours is supplied.
@@ -175,7 +177,7 @@ paths:
               - zh-tw
         - name: units
           in: query
-          description: Return the weather forecast data in the requested unit system.
+          description: Return the weather forecast data in the requested unit system (us, si, ca or uk, with uk2 accepted as an alias for uk). auto selects the units used in the requested location's country. Missing or unrecognized values use us.
           schema:
             type: string
         - name: aqiunits

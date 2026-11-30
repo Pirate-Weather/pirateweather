@@ -33,19 +33,19 @@ A HTTP(S) url in which you can visit for more information about the alert.
 
 ### Flags
 #### sources
-The models used to generate the forecast.
+The models used to generate the forecast. With `version>1` only the models that supplied at least one returned value are listed; without it every model that was available for the request is listed. `ETOPO1` is always listed, for the elevation.
 
 #### sourceTimes
-The time in UTC when the model was last updated.
+The run time (in UTC) of each model listed in `sources`.
 
 #### sourceIDX
-The X,Y coordinate and the lat, lon coordinate for the grid cell used for each model used to generate the forecast.
+**Only returned when `version>1`**. The X,Y coordinate and the lat, lon coordinate for the grid cell used for each model used to generate the forecast. For DWD MOSMIX, the stations in the grid cell are listed instead.
 
 #### nearest-station
 Distance to the closest DWD MOSMIX station to your location in kilometres or miles depending on the units. If there are no stations for your location this will return -999.
 
 #### nextUpdate
-The UNIX timestamp of when the earliest expected refresh of any of the models used in the response is.
+**Only returned when `version>1`**. The UNIX timestamp of when the earliest expected refresh of any of the models used in the response is. This is an estimate based on each model's usual schedule, so an upstream delay can make a run later. Not included in Time Machine requests.
 
 #### units
 Indicates which units were used in the forecasts.
@@ -54,19 +54,19 @@ Indicates which units were used in the forecasts.
 The version of Pirate Weather used to generate the forecast.
 
 #### processTime
-The time taken to process the request in milliseconds.
+**Only returned when `version>1`**. The time taken to process the request, in microseconds. Only the part of the time below one second is reported, so a request that takes 1.2 seconds returns 200000.
 
 #### ingestVersion
-The ingest version of Pirate Weather used to generate the forecast.
+**Only returned when `version>1`**. The ingest version of Pirate Weather used to generate the forecast.
 
 #### nearestCity
-The name of the closest city to your location.
+**Only returned when `version>1`**. The name of the closest city to your location.
 
 #### nearestCountry
-The name of the closest country to your location.
+**Only returned when `version>1`**. The name of the closest country to your location.
 
 #### nearestSubNational
-The name of the closest state or province to your location.
+**Only returned when `version>1`**. The name of the closest state or province to your location.
 
 ### Response Headers
 
@@ -88,13 +88,23 @@ The number of API calls your key has done for the month.
 #### X-Node-Id
 Shows which node processed your API call.
 
+#### X-Handler-Time
+The time the forecast handler took to process the request in milliseconds, rounded to one decimal place.
+
 #### X-Response-Time
 The time taken to process the request in milliseconds.
 
 ### Error Codes
 
 #### 400 Bad Request
-You may encounter this error if you query the API using an invalid latitude or longitude.
+You may encounter this error if:
+
+* The latitude, longitude or city/country is invalid or can't be found.
+* The time is invalid, or a time more than 25 hours in the past is sent to the forecast endpoint instead of Time Machine.
+* A future date is past the forecast horizon.
+* A Time Machine request is missing the time.
+* The `lang` value isn't a supported language.
+* The `days`, `hours`, `blocks` or `*_indices` values are invalid.
 
 #### 401 Unauthorized
 You may encounter this error if you try to query an endpoint your API key does not have access to or if you did not include an API key in your request.

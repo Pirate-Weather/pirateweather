@@ -46,17 +46,17 @@ Alternatively, location can be specified by city and country using `[city],[coun
 If you are looking for a place to figure out the latitude and longitude, [https://www.latlong.net/](https://www.latlong.net/) is a good starting point.
 
 #### Time
-The time field is optional for the forecast request, but mandatory for a historic request. If present, time can be specified in one of four different ways:
+The time field is optional for the forecast request, but mandatory for a historic request. If present, time can be specified in one of five different ways:
 
-1. UNIX timestamp, or the number of seconds since midnight GMT on 1 Jan 1970 (this is the preferred way). Note that this can be a negative number for pre-1970 dates.
+1. UNIX timestamp, or the number of seconds since midnight GMT on 1 Jan 1970 (this is the preferred way). Note that this can be a negative number for pre-1970 dates. Negative numbers between -100000 and 0 are treated as an offset in seconds from the current time instead.
 2. A datestring in the local time zone of the location being requested: `[YYYY]-[MM]-[DD]T[HH]:[MM]:[SS]`.
 3. A datestring in UTC time: `[YYYY]-[MM]-[DD]T[HH]:[MM]:[SS]Z`
-4. A time delta (in either seconds, hours, or days) from the current time: `-86400S` will return data for the previous day. 
+4. A datestring with a UTC offset, as Dark Sky allowed: `[YYYY]-[MM]-[DD]T[HH]:[MM]:[SS]+[HH][MM]` (or `-[HH][MM]`).
+5. A time delta (in either seconds, hours, or days) from the current time: `-86400S`, `-24H` or `-1D` will return data for the previous day.
 
-It's worth noting that Dark Sky also allows strings with a specified time zone (ex. `+[HH][MM]`). Right now this isn't supported, but if it's important for a workflow I can try to get it working.
 If the time variable is not included, then the current time is used for the request. If a time variable is included, the request is treated as if it was requested at that time. This means that the API will return the forecast data that would have been returned then- so not quite observations, but the last forecast for that date. Results are always returned in UTC time using UNIX timestamps, and internally UNIX time is used for everything, with the exception of calculating where to begin and end the daily data. Also, for checking time format conversions, I found <https://www.silisoftware.com/tools/date.php> to be an invaluable resource.
 
-Starting in API v3 support was added for querying dates in the future instead of returning a HTTP 400 error. Data for the next 8 days is supplied by GFS and beyond that out to 6 months is provided by the CFS.
+Starting in API v3 support was added for querying dates in the future instead of returning a HTTP 400 error. Data for the next 8 days is supplied by GFS and beyond that out to 6 months is provided by the CFS. As Dark Sky did, a future time returns the forecast for that whole local day: the `hourly` block runs from local midnight to the next midnight, `daily` has a single entry, and the `minutely`, `day_night` and `alerts` blocks are not included. Times less than an hour in the future are treated as the current time. A request whose local day ends past the forecast horizon returns a HTTP 400 error, as does `exclude=cfs` for days beyond the GFS range.
 
 !!! info "Variables"
     CFS does not include UV index, visibility, wind gusts, ozone, smoke, CAPE, lifted index, K-index, vertical velocity, convective inhibition, air quality pollutants, or precipitation type. The API estimates four of these from other CFS fields:
@@ -73,8 +73,9 @@ Specifies the requested unit for the weather conditions. Options are
 * `uk`: SI, with Wind Speed and Wind Gust in miles per hour and visibility are in miles.
 * `us`: Imperial units
 * `si`: SI units
+* `auto`: Selects the units used in the country of the requested location (`us` if the country isn't known).
 
-For compatibility with Dark Sky, `us` (Imperial units) are the default if nothing is specified.
+`uk2` is accepted as an alias for `uk`. For compatibility with Dark Sky, `us` (Imperial units) are the default if nothing is specified, and unrecognized values also fall back to `us`.
 
 | Units | si | ca | uk | us |
 |---|---|---|---|---|
@@ -93,7 +94,9 @@ For compatibility with Dark Sky, `us` (Imperial units) are the default if nothin
 | windSpeed | Meters per second | Kilometres per hour | Miles per hour | Miles per hour |
 | windGust | Meters per second | Kilometres per hour | Miles per hour | Miles per hour |
 | pressure | Hectopascals | Hectopascals | Hectopascals | Millibars |
-| visibility | Kilometres | Kilometres | Kilometres | Miles |
+| visibility | Kilometres | Kilometres | Miles | Miles |
+| nearestStormDistance | Kilometres | Kilometres | Miles | Miles |
+| elevation | Metres | Metres | Metres | Feet |
 
 Note that changing the units will also change the formula for how the air quality index (AQI) is calculated.
 
@@ -105,7 +108,10 @@ Added as part of the V1.0 release, this parameter removes some of the data block
 * `hourly`
 * `daily`
 * `alerts`
+* `flags`
 * `summary` - Allows you to get the summaries in the old format before the translations module was added. This also improves response times if detailed text is not needed.
+
+The `day_night` block is not returned by default, so it is controlled with `include=day_night_forecast` rather than `exclude`.
 
 Some models can also be excluded, which will force data from the fallback sources to be used:
 
@@ -120,19 +126,36 @@ Some models can also be excluded, which will force data from the fallback source
 *  `aigefs`
 *  `aigfs`
 *  `raqdps`
+*  `rdaqa`
 *  `silam`
 *  `hrdps`
 *  `gdps`
 *  `reps`
 *  `geps`
-*  `cmc`
+*  `cmc` or `cmcmodels` - Excludes all four Canadian models (HRDPS, GDPS, REPS and GEPS).
 *  `librewxr`
+*  `urma` - Only used by Time Machine requests.
+*  `cfs` - Only used by future-date requests past the GFS range, so excluding it limits future dates to about 9 days ahead.
+
+#### Blocks
+`blocks=` is an alternative to `exclude` that lists the blocks to return instead of the ones to remove, as a comma-separated list of `currently`, `minutely`, `hourly`, `daily`, `day_night`, `alerts` and `flags`. Every block not listed is excluded, and listing `day_night` is the same as adding `include=day_night_forecast`. An unrecognized block name returns a HTTP 400 error.
+
+#### Indices
+`daily_indices=`, `hourly_indices=` and `day_night_indices=` limit the `data` list of the `daily`, `hourly` and `day_night` blocks to the listed zero-based positions, for example `hourly_indices=0,1,2,6` returns only the first three hours and the hour six hours from the start. The indices must be non-negative integers in ascending order, and an index past the end of the list returns a HTTP 400 error.
+
+#### Time Machine Days and Hours
+For Time Machine requests, `days=` sets how many local days of `daily` data are returned, from 1 to 8 (default 1). `hours=` sets how many hours of `hourly` data are returned, from 1 to 192, and defaults to the hours in the requested days. Both are ignored for forecast requests.
 
 #### Extend
 If `extend=hourly` is included, hourly data for the next 168 hours will be included, instead of the standard 48! This adds some time (~0.3s) to the response, since additional processing is required.   
 
 #### Version
-If `version>1` is included fields which were not part of the Dark Sky API will be included. These fields are `smoke`, `smokeMax`, `smokeMaxTime`, `fireIndex`, `fireIndexMax`, `fireIndexMaxTime`, `liquidAccumulation`, `snowAccumulation`, `iceAccumulation`, `dawnTime`, `duskTime`, `currentDayIce`, `currentDayLiquid`, `currentDaySnow`, `processTime`, `ingestVersion`, `nearestCity`, `nearestCountry`, `nearestSubNational`, `cape`, `solar`, `capeMax`, `solarMax`, `rainIntensity`, `snowIntensity`, `iceIntensity`, `rainIntensityMax`, `snowIntensityMax`, `iceIntensityMax`, `airQualityIndex`, `airQualityIndexMax` and `airQualityIndexMin`. It also includes `nearestStormDistance` and `nearestStormBearing` to each of the hourly blocks and `sourceIDX` where you can see the X/Y and lat/long coordinate for each returned model.
+If `version>1` is included fields which were not part of the Dark Sky API will be included. These fields are:
+
+* **Data points:** `smoke`, `smokeMax`, `smokeMaxTime`, `fireIndex`, `fireIndexMax`, `fireIndexMaxTime`, `feelsLike`, `liquidAccumulation`, `snowAccumulation`, `iceAccumulation`, `dawnTime`, `duskTime`, `currentDayIce`, `currentDayLiquid`, `currentDaySnow`, `lightningCount`, `cape`, `capeMax`, `capeMaxTime`, `solar`, `solarMax`, `solarMaxTime`, `rainIntensity`, `snowIntensity`, `iceIntensity`, `rainIntensityMax`, `snowIntensityMax`, `iceIntensityMax`, `liftedIndex`, `liftedIndexMin`, `liftedIndexMinTime`, `kIndex`, `kIndexMax`, `kIndexMaxTime`, `verticalVelocity`, `verticalVelocityMin`, `verticalVelocityMinTime`, `convectiveInhibition`, `convectiveInhibitionMax`, `convectiveInhibitionMaxTime`, `airQualityIndex`, `airQualityIndexMax`, `airQualityIndexMaxTime`, `airQualityIndexMin` and `airQualityIndexMinTime`.
+* **Flags:** `sourceIDX` (the X/Y and lat/long coordinate for each returned model), `processTime`, `ingestVersion`, `nearestCity`, `nearestCountry` and `nearestSubNational`.
+
+With `version>1` the `ice` and `mixed` precipitation types are also returned; without it they are reported as `sleet`. Without `version>1` the hourly `apparentTemperature` is the model's feels-like temperature (the value returned as `feelsLike` in version 2).
 
 #### Language
 Added as part of the V2.5 release, this parameter allows you to specify what language the text summaries use. The possible values for language may be:
@@ -173,7 +196,7 @@ Added as part of the V2.5 release, this parameter allows you to specify what lan
 	* `ko`: Korean
 	* `kw`: Cornish
 	* `lv`: Latvian
-	* `ml`: Malayam
+	* `ml`: Malayalam
 	* `mr`: Marathi
 	* `nl`: Dutch
 	* `no`: Norwegian Bokmål
@@ -208,7 +231,7 @@ If you add `icon=pirate` to the list of parameters you can get an expanded icon 
 #### Include
 `include=` is used to add additional data blocks not available in the Dark Sky API.  Currently, `day_night_forecast`, `aimodels`, `airqualitydetails` and `rrfs` are allowed, but others may be added in the future.
 
-If `airqualitydetails` is added as an include flag the API will return full pollutant details for the following pollutants:
+If `airqualitydetails` is added as an include flag along with `version=2`, the API will return full pollutant details in the `currently` and `hourly` blocks for the following pollutants:
 
 - `coConcentration`
 - `no2Concentration`
@@ -219,7 +242,9 @@ If `airqualitydetails` is added as an include flag the API will return full poll
 
 If `day_night_forecast` is added as an include flag then the twice-daily forecast will be included.
 
-If `aimodels` is added then results from the AI driven models (AIGFS/AIGEFS/ECMWF-AIFS) will be included.
+If `aimodels` is added then results from the AI driven models (AIGFS/AIGEFS/ECMWF-AIFS) will be included and take priority over the other models. This also excludes the Canadian models (HRDPS, GDPS, REPS and GEPS).
+
+If `rrfs` is added then the experimental Rapid Refresh Forecast System (RRFS) is read wherever it covers the requested location and takes priority over every other model. RRFS keeps no history, so it is never used for Time Machine requests.
 
 #### AQI Unit Override
 `aqiunits=` is used to override the default AQI scale for your selected units. The following values are accepted:
