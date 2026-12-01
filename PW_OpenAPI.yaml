@@ -359,11 +359,11 @@ components:
       example: America/Chicago
     offset:
       type: number
-      description: The timezone offset in hours.
+      description: The timezone offset from UTC in hours.
       example: -6
     elevation:
       type: number
-      description: The elevation in meters of the forecast point.
+      description: The elevation of the forecast point.
       example: 105
     currently:
       type: object
@@ -1357,7 +1357,7 @@ components:
       properties:
         sources:
           type: array
-          description: The models available to the request. This list does not identify which source supplied each forecast element and timestamp.
+          description: The models available to the request. This list does not identify which source supplied each forecast element and timestamp. With `version>1` only the models that supplied at least one returned value are listed; without it every model that was available for the request is listed. `ETOPO1` is always listed, for the elevation.
           items:
             type: string
             example: ETOPO1

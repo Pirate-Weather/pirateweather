@@ -4,11 +4,11 @@ For a RSS feed of these changes, subscribe using this link: <https://github.com/
 
 ???+ note "Version 3.0"
 	* December 1, 2026, API Version 3.0.0
-		* Fixed an issue where the minutely preciptation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
+		* Fixed an issue where the minutely precipitation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
 			* The wet bulb temperature is used to determine the type of precipitation if the model doesn't have a type.
-		* Changed the precipitation type fallback to use the wet bulb temperatre fallback that CFS does per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
+		* Changed the precipitation type fallback to use the wet bulb temperature fallback that CFS does per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
 			* The wet bulb temperature is used instead of typing based on air temperature and the precipitation type will be either `rain` or `snow`. This means that between -1C and 1C the type is now no longer always `sleet`.
-		* Fixed an issue where some models had freezing rain classified as `sleet` and `sleet` classified as `ic`e per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+		* Fixed an issue where some models had freezing rain classified as `sleet` and `sleet` classified as `ice` per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
 		* Fixed an issue where REPS/GEPS accumulation always was classifed as the winning precipitation type per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
 			* A day with 1.1 mm of total precipitation with 0.5 mm of `snow` and 0.6 mm of `rain` was classified as 1.1 mm of `ice`. Now 0.5 mm of `snow` is classified under `snow` and 0.6 mm of `rain` is classified as `rain`.
 		* Fix REPS/GEPS type using the average precipitation type per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
