@@ -7,12 +7,14 @@ Several models are used to produce the forecast. Most are hosted on [AWS's Open 
 ### NOAA
 
 #### Rapid Refresh Forecast System (RRFS)
-The Rapid Refresh Forecast System [(RRFS)](https://www.nco.ncep.noaa.gov/pmb/products/rrfs/) is NOAA's next-generation high-resolution forecast model, built on the Unified Forecast System. It runs every hour on a 3 km grid covering all of North America. The 00, 06, 12, and 18 UTC runs extend to 84 hours, and the other hourly runs extend to 18 hours. Output is provided for the continental US and Alaska at 3 km and for Hawaii and Puerto Rico at 2.5 km. Some fields are also available every 15 minutes for the first 18 hours.
+The Rapid Refresh Forecast System [(RRFS)](https://www.nco.ncep.noaa.gov/pmb/products/rrfs/) is NOAA's next-generation high-resolution forecast model, built on the Unified Forecast System. RRFS version 1 became operational on November 3, 2026, running on a 3 km grid covering North America. Pirate Weather reads its 3 km CONUS output and its 13 km North American output.
 
-RRFS version 1 replaces the NAM, HiresW, SREF, and HREF. It is planned to eventually replace the HRRR and RAP as well, but NOAA has not set a date for that changeover. Until then, the HRRR continues to run alongside RRFS.
+RRFS is designed to run every hour, but in practice only the 15-minute sub-hourly product (the first 5 hours, CONUS only) updates every hour. The 18-hour forecasts update every 3 hours, and only the 00, 06, 12 and 18 UTC runs extend to 84 hours. Posting to AWS is also irregular, with cycles sometimes arriving hours late or not at all.
+
+Together with its ensemble version (REFS), RRFS version 1 replaced the NAM (including its 3 km nest), HiresW (except the Guam domain), SREF and HREF. It is planned to eventually replace the HRRR and RAP as well, but NOAA has not set a date for that changeover. Until then, the HRRR continues to run alongside RRFS and remains Pirate Weather's main high-resolution model.
 
 !!! info "Availability"
-    RRFS is only used when `include=rrfs` is added to the request and may not be present for all forecast requests.
+    RRFS is operational at NOAA, but support for it in Pirate Weather is experimental. It is only used when `include=rrfs` is added to the request and may not be present for all forecast requests.
 
 #### RTMA Rapid Update
 The Real-Time Mesoscale Analysis Rapid Update [(RTMA-RU)](https://emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/rtma.php) provides real time analysis for the continental US and parts of Canada. The model runs every 15-minutes and combines the HRRR first guess with observations from satellites and station observations.
@@ -22,7 +24,7 @@ RTMA-RU blends a rapidly updating HRRR first guess with whatever observations ar
 #### RTMA
 The Real-Time Mesoscale Analysis [(RTMA)](https://emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/rtma.php) is NOAA's hourly surface weather analysis. It combines a short-range model first guess with surface and satellite-derived observations using a two-dimensional variational (2DVar) analysis. RTMA is available about an hour after the analysis time and is meant for monitoring current conditions. URMA reruns the same system six hours later to add observations that arrived late.
 
-RTMA provides analyses for the continental US, Hawaii, and Guam at 2.5 km resolution, Alaska at 3 km, and Puerto Rico at 1.25 km. Over the continental US, the first guess is a downscaled blend of the HRRR and NAM nest. Fields include temperature, dew point, wind speed and direction, gusts, surface pressure, visibility, cloud cover, ceiling, and precipitation.
+RTMA provides analyses for the continental US, Hawaii, and Guam at 2.5 km resolution, Alaska at 3 km, and Puerto Rico at 1.25 km. Over the continental US, the first guess is based on a downscaled HRRR forecast. It was historically blended with the 3 km NAM nest, which was retired in November 2026 when RRFS became operational. Fields include temperature, dew point, wind speed and direction, gusts, surface pressure, visibility, cloud cover, ceiling, and precipitation.
 
 #### URMA
 The UnRestricted Mesoscale Analysis [(URMA)](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01581) is NOAA's hourly surface weather analysis, combining model background fields with conventional and satellite-derived observations. It runs six hours after the analysis time to incorporate observations that arrived too late for RTMA. NOAA uses URMA to calibrate and verify the National Blend of Models.
@@ -295,10 +297,9 @@ Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opend
 | RTMA-RU              | 0-24            | 0:25  | :25,:40,:55,:10       |
 | RTMA                 | 0-24            | 0:55  | :55 every hour        |
 | URMA                 | 0-24            | 0:15  | :15 every hour        | 
-| RRFS - 18h           | 0,3,6,9,12,15,18,21     | 0:50  | :50 every hour        | 
-| RRFS - SubHourly     | 0-24            | 0:50  | :50 every hour        |  
-| RRFS - 84h           | 0,6,12,18       | 0:20  | :20 every hour        | 
-| RRFS North America   | 0,6,12,18       | 0:20  | :20 every hour        | 
+| RRFS - SubHourly     | 0-24            | 0:50  | :50 every hour        |
+| RRFS - 18h (CONUS and North America) | 0,3,6,9,12,15,18,21 | 0:50 | :50 every hour |
+| RRFS - 84h (CONUS and North America) | 0,6,12,18 | 0:20 | :20 every hour |
 | ECMWF IFS            | 0,12            | 10:30 | 10:30,22:30           |
 | DWD MOSMIX           | 0-24            | 1:00  | 1:00-0:00             |
 | HRDPS                | 0,6,12,18       | 4:00  | 4,10,16,22            |
@@ -318,4 +319,4 @@ Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opend
     Both models have two ingests for the same run to catch late arriving files.
 
 !!! info "RRFS ingest"
-    Posting is irregular on AWS (cycles arrive hours late or not at all, and the ingests fall back to NOMADS), and each ingest takes the newest cycle whose last lead exists, so all five check hourly; runs that find nothing new exit early.
+    Posting is irregular on AWS (cycles arrive hours late or not at all, and the ingests fall back to NOMADS), and each ingest takes the newest cycle whose last lead exists, so all five RRFS ingests (sub-hourly, plus the 18-hour and 84-hour ingests for each of the CONUS and North American domains) check hourly; runs that find nothing new exit early.

@@ -155,7 +155,7 @@ If `version>1` is included fields which were not part of the Dark Sky API will b
 * **Data points:** `smoke`, `smokeMax`, `smokeMaxTime`, `fireIndex`, `fireIndexMax`, `fireIndexMaxTime`, `feelsLike`, `liquidAccumulation`, `snowAccumulation`, `iceAccumulation`, `dawnTime`, `duskTime`, `currentDayIce`, `currentDayLiquid`, `currentDaySnow`, `lightningCount`, `cape`, `capeMax`, `capeMaxTime`, `solar`, `solarMax`, `solarMaxTime`, `rainIntensity`, `snowIntensity`, `iceIntensity`, `rainIntensityMax`, `snowIntensityMax`, `iceIntensityMax`, `liftedIndex`, `liftedIndexMin`, `liftedIndexMinTime`, `kIndex`, `kIndexMax`, `kIndexMaxTime`, `verticalVelocity`, `verticalVelocityMin`, `verticalVelocityMinTime`, `convectiveInhibition`, `convectiveInhibitionMax`, `convectiveInhibitionMaxTime`, `airQualityIndex`, `airQualityIndexMax`, `airQualityIndexMaxTime`, `airQualityIndexMin` and `airQualityIndexMinTime`.
 * **Flags:** `sourceIDX` (the X/Y and lat/long coordinate for each returned model), `processTime`, `ingestVersion`, `nearestCity`, `nearestCountry` and `nearestSubNational`.
 
-With `version>1` the `ice` and `mixed` precipitation types are also returned; without it they are reported as `sleet`. Without `version>1` the hourly `apparentTemperature` is the model's feels-like temperature (the value returned as `feelsLike` in version 2).
+With `version>1` the `ice` and `mixed` precipitation types are also returned; without it they are reported as `sleet`.
 
 #### Language
 Added as part of the V2.5 release, this parameter allows you to specify what language the text summaries use. The possible values for language may be:
@@ -244,7 +244,7 @@ If `day_night_forecast` is added as an include flag then the twice-daily forecas
 
 If `aimodels` is added then results from the AI driven models (AIGFS/AIGEFS/ECMWF-AIFS) will be included and take priority over the other models. This also excludes the Canadian models (HRDPS, GDPS, REPS and GEPS).
 
-If `rrfs` is added then the experimental Rapid Refresh Forecast System (RRFS) is read wherever it covers the requested location and takes priority over every other model. RRFS keeps no history, so it is never used for Time Machine requests.
+If `rrfs` is added then Pirate Weather's experimental support for the Rapid Refresh Forecast System (RRFS) is enabled: RRFS is read wherever it covers the requested location and takes priority over every other model. RRFS keeps no history, so it is never used for Time Machine requests.
 
 #### AQI Unit Override
 `aqiunits=` is used to override the default AQI scale for your selected units. The following values are accepted:
