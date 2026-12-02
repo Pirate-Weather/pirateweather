@@ -9,7 +9,7 @@ Several models are used to produce the forecast. Most are hosted on [AWS's Open 
 #### Rapid Refresh Forecast System (RRFS)
 The Rapid Refresh Forecast System [(RRFS)](https://www.nco.ncep.noaa.gov/pmb/products/rrfs/) is NOAA's next-generation high-resolution forecast model, built on the Unified Forecast System. RRFS version 1 became operational on November 3, 2026, running on a 3 km grid covering North America. Pirate Weather reads its 3 km CONUS output and its 13 km North American output.
 
-RRFS is designed to run every hour, but in practice only the 15-minute sub-hourly product (the first 5 hours, CONUS only) updates every hour. The 18-hour forecasts update every 3 hours, and only the 00, 06, 12 and 18 UTC runs extend to 84 hours. Posting to AWS is also irregular, with cycles sometimes arriving hours late or not at all.
+RRFS is designed to run every hour, but in practice only the 15-minute sub-hourly product (the first 5 hours, CONUS only) updates every hour. Only the CONUS domain has 18-hour forecasts every 3 hours, and only the 00, 06, 12 and 18 UTC runs extend to 84 hours. The North American domain currently only has the 00, 06, 12 and 18 UTC runs.
 
 Together with its ensemble version (REFS), RRFS version 1 replaced the NAM (including its 3 km nest), HiresW (except the Guam domain), SREF and HREF. It is planned to eventually replace the HRRR and RAP as well, but NOAA has not set a date for that changeover. Until then, the HRRR continues to run alongside RRFS and remains Pirate Weather's main high-resolution model.
 
@@ -54,7 +54,7 @@ The AI Global Forecast System [(AIGFS)](https://www.emc.ncep.noaa.gov/emc/pages/
 The Global Ensemble Forecast System [(GEFS)](https://www.ncei.noaa.gov/products/weather-climate-models/global-ensemble-forecast) is the ensemble version of NOAA's GFS model. By running different variations of parameters and inputs, 30 perturbed versions of this model are run alongside a control run, and Pirate Weather uses the 30 perturbed members at 0.25 degrees, with 3-hour forecasts out to 240 hours. The API uses the GEFS for precipitation probability, type, quantity and intensity error where higher-priority sources (such as the NBM, the ECMWF IFS ensemble, or REPS and GEPS in Canada) aren't available. Getting the precipitation probability number turned out to be one of the most complex parts of the entire setup, so I am very open to feedback about other ways it could be assigned!
 
 #### CFS
-The Climate Forecast System [(CFS)](https://www.ncei.noaa.gov/products/weather-climate-models/climate-forecast-system) is NOAA's coupled atmosphere, ocean, land, and sea ice model for seasonal forecasting. It runs four times a day and forecasts out to about nine months, at a much coarser resolution than the weather models above (about 100 km). Here, CFS data provides forecasts up to six months ahead, beyond the range of the other models. The API uses the 00Z run, ingested once a day, and only reads it for future-date requests whose day runs past the end of the GFS forecast. If the newest CFS run is more than 3 days old, future dates are limited to the GFS range.
+The Climate Forecast System [(CFS)](https://www.ncei.noaa.gov/products/weather-climate-models/climate-forecast-system) is NOAA's coupled atmosphere, ocean, land, and sea ice model for seasonal forecasting. It runs four times a day and forecasts out to about nine months, at a much coarser resolution than the weather models above (about 100 km). Here, CFS data provides forecasts up to six months ahead, beyond the range of the other models. The API uses the 00Z run, checked twice a day, and only reads it for future-date requests whose day runs past the end of the GFS forecast. If the newest CFS run is more than 3 days old, future dates are limited to the GFS range.
 
 The API uses the CFS `time_series` product, which holds 6-hourly output for a subset of the full forecast variables. The CFS has four ensemble members. Rather than running for a fixed number of hours, each member runs to the end of a calendar month, so its forecast gets shorter each day until the end date moves forward. Member 1 runs well past the six months the API uses. Members 2, 3, and 4 run for only about three to four months. For example, runs started on 14 November end at 00 UTC on 1 March, which is 107 days out. Once members 2, 3, and 4 end, only one member is left, so precipitation probability and precipitation intensity error are not available past that point.
 
@@ -285,23 +285,23 @@ RDAQA is an analysis, so it only supplies the past hours it has analysed, and `c
 ## Data Pipeline
 
 ### Trigger
-Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opendata.aws/collab/noaa/) into buckets for the [HRRR](https://registry.opendata.aws/noaa-hrrr-pds/), [GFS](https://registry.opendata.aws/noaa-gfs-bdp-pds/), [GEFS](https://registry.opendata.aws/noaa-gefs/), [RTMA-RU](https://registry.opendata.aws/noaa-rtma/) and [ECMWF IFS](https://registry.opendata.aws/ecmwf-forecasts/) models. Since there isn't a good way to trigger processing tasks based on new files in these public buckets, the ingest system runs each model's ingest on a fixed schedule (Kubernetes CronJobs), with the timings shown in the table below. Each ingest takes the newest complete run, so a late run is picked up at the next scheduled start:
+Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opendata.aws/collab/noaa/) into buckets for the [HRRR](https://registry.opendata.aws/noaa-hrrr-pds/), [GFS](https://registry.opendata.aws/noaa-gfs-bdp-pds/), [GEFS](https://registry.opendata.aws/noaa-gefs/), [RTMA-RU](https://registry.opendata.aws/noaa-rtma/) and [ECMWF IFS](https://registry.opendata.aws/ecmwf-forecasts/) models. Since there isn't a good way to trigger processing tasks based on new files in these public buckets, the ingest system runs each model's ingest on a fixed schedule (Kubernetes CronJobs), with the timings shown in the table below. These are the times each ingest checks for new data, not the times the data is posted. Each check takes the newest complete run, so a run that posts late is picked up at a later check, and the actual delay can be longer than shown.
 
-| Model                | Run Times (UTC) | Delay | Ingest Times (UTC)    |
+| Model                | Run Times (UTC) | Delay | Check Times (UTC)    |
 |----------------------|-----------------|-------|-----------------------|
 | GFS                  | 0,6,12,18       | 5:00  | 5,11,17,23            |
 | GEFS                 | 0,6,12,18       | 7:00  | 7,13,19,1             |
-| NBM                  | 0-24            | 1:45  | 1:45-00:45            |
+| NBM                  | 0-23            | 1:45  | 1:45-00:45            |
 | HRRR- 48h            | 0,6,12,18       | 2:30  | 2:30,8:30,14:30,20:30 |
-| HRRR- 18h/ SubHourly | 0-24            | 1:45  | 1:45-00:45        	 |
-| RTMA-RU              | 0-24            | 0:25  | :25,:40,:55,:10       |
-| RTMA                 | 0-24            | 0:55  | :55 every hour        |
-| URMA                 | 0-24            | 0:15  | :15 every hour        | 
-| RRFS - SubHourly     | 0-24            | 0:50  | :50 every hour        |
-| RRFS - 18h (CONUS and North America) | 0,3,6,9,12,15,18,21 | 0:50 | :50 every hour |
+| HRRR- 18h/ SubHourly | 0-23            | 1:45  | 1:45-00:45        	 |
+| RTMA-RU              | 0-23            | 0:25  | :25,:40,:55,:10       |
+| RTMA                 | 0-23            | 0:55  | :55 every hour        |
+| URMA                 | 0-23            | 0:15  | :15 every hour        | 
+| RRFS - SubHourly     | 0-23            | 0:50  | :50 every hour        |
+| RRFS - 18h (CONUS) | 0,3,6,9,12,15,18,21 | 0:50 | :50 every hour |
 | RRFS - 84h (CONUS and North America) | 0,6,12,18 | 0:20 | :20 every hour |
 | ECMWF IFS            | 0,12            | 10:30 | 10:30,22:30           |
-| DWD MOSMIX           | 0-24            | 1:00  | 1:00-0:00             |
+| DWD MOSMIX           | 0-23            | 1:00  | 1:00-0:00             |
 | HRDPS                | 0,6,12,18       | 4:00  | 4,10,16,22            |
 | REPS                 | 0,6,12,18       | 4:00  | 4,10,16,22            |
 | GDPS                 | 0,12            | 5:00  | 5,17                  |
@@ -310,13 +310,13 @@ Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opend
 | AIGFS                | 0,6,12,18       | 5:00  | 5,11,17,23            |
 | AIGEFS               | 0,6,12,18       | 2:20  | 2:20,8:20,14:20,20:20 |
 | RAQDPS               | 0,12            | 4:15  | 4:15,16:15            |
-| RDAQA                | 0-24            | 0:50  | :50 every hour        |
+| RDAQA                | 0-23            | 0:50  | :50 every hour        |
 | SILAM                | 0               | 38:00 | 14,19 (next day)      |
-| LibreWXR             | 0-24            | 0:10  | every 10 minutes      |
+| LibreWXR             | 0-23            | 0:10  | every 10 minutes      |
 | CFS                  | 0               | 12:30 | 12:30,15:30           |
 
 !!! info "SILAM and CFS ingest"
     Both models have two ingests for the same run to catch late arriving files.
 
 !!! info "RRFS ingest"
-    Posting is irregular on AWS (cycles arrive hours late or not at all, and the ingests fall back to NOMADS), and each ingest takes the newest cycle whose last lead exists, so all five RRFS ingests (sub-hourly, plus the 18-hour and 84-hour ingests for each of the CONUS and North American domains) check hourly; runs that find nothing new exit early.
+    RRFS runs post irregularly on AWS: some arrive hours late or not at all, and the ingests fall back to NOMADS. Each ingest checks hourly and takes the newest run whose last forecast hour has been posted, and checks that find nothing new exit early. NOAA currently only posts the 00, 06, 12 and 18 UTC runs for the North American domain, so its first 18 hours also come from those runs and update every 6 hours.
