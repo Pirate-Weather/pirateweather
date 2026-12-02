@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  version: "2.10.4"
+  version: "3.0.0"
   title: Pirate Weather API
   description: Pirate Weather provides an open, free, and documented source of government weather data.
   termsOfService: https://pirate-weather.apiable.io/terms
@@ -44,7 +44,7 @@ paths:
               - 'Paris,France,1704067200'
         - name: exclude
           in: query
-          description: A comma-separated list of keys to exclude (currently, minutely, hourly, daily, day_night, flags, alerts), models (nbm, hrrr, gefs, gfs, ecmwf_ifs, dwd_mosmix, rtma_ru, aigefs, aigfs, ecmwf_aifs, raqdps, silam, hrdps, gdps, geps, reps), or detailed text summaries (summary) from the Pirate Weather forecast response. Use cmc or cmcmodels to exclude all four Canadian models. Exclude takes precedence over include-based feature flags.
+          description: A comma-separated list of keys to exclude (currently, minutely, hourly, daily, flags, alerts), models (nbm, hrrr, gefs, gfs, ecmwf_ifs, dwd_mosmix, rtma_ru, aigefs, aigfs, ecmwf_aifs, raqdps, rdaqa, silam, hrdps, gdps, geps, reps, librewxr, urma, cfs), or detailed text summaries (summary) from the Pirate Weather forecast response. The day_night block is opt-in through include=day_night_forecast, so it is not an exclude value. urma only affects Time Machine requests and cfs only affects future-date requests past the GFS range. Use cmc or cmcmodels to exclude all four Canadian models. Exclude takes precedence over include-based feature flags.
           style: form
           explode: false
           schema:
@@ -57,7 +57,6 @@ paths:
                 - minutely
                 - hourly
                 - daily
-                - day_night
                 - flags
                 - alerts
                 - nbm
@@ -78,6 +77,10 @@ paths:
                 - reps
                 - cmc
                 - cmcmodels
+                - librewxr
+                - rdaqa
+                - urma
+                - cfs
         - name: days
           in: query
           description: For historical requests, return 1 to 8 days of daily data. Defaults to 1 day. Hourly output defaults to days multiplied by 24 unless hours is supplied.
@@ -108,7 +111,7 @@ paths:
           schema:
             type: string
             enum:
-              - stationPressure      
+              - stationPressure
         - name: lang
           in: query
           description: Returns the forecast summaries in the desired language.
@@ -174,7 +177,7 @@ paths:
               - zh-tw
         - name: units
           in: query
-          description: Return the weather forecast data in the requested unit system.
+          description: Return the weather forecast data in the requested unit system (us, si, ca or uk, with uk2 accepted as an alias for uk). auto selects the units used in the requested location's country. Missing or unrecognized values use us.
           schema:
             type: string
         - name: aqiunits
@@ -222,6 +225,7 @@ paths:
                 - day_night_forecast
                 - aimodels
                 - airqualitydetails
+                - rrfs
         - name: blocks
           in: query
           description: A comma-delimited allowlist of response blocks to return. Supported blocks are currently, minutely, hourly, daily, day_night, alerts, and flags.
@@ -355,11 +359,11 @@ components:
       example: America/Chicago
     offset:
       type: number
-      description: The timezone offset in hours.
+      description: The timezone offset from UTC in hours.
       example: -6
     elevation:
       type: number
-      description: The elevation in meters of the forecast point.
+      description: The elevation of the forecast point.
       example: 105
     currently:
       type: object
@@ -382,6 +386,11 @@ components:
           type: number
           description: The distance to the nearest storm.
           example: 194.97
+        lightningCount:
+          type: integer
+          format: int32
+          description: The number of lightning strikes within 15 kilometers.
+          example: 0
         nearestStormBearing:
           type: integer
           format: int32
@@ -1348,7 +1357,7 @@ components:
       properties:
         sources:
           type: array
-          description: The models available to the request. This list does not identify which source supplied each forecast element and timestamp.
+          description: The models available to the request. This list does not identify which source supplied each forecast element and timestamp. With `version>1` only the models that supplied at least one returned value are listed; without it every model that was available for the request is listed. `ETOPO1` is always listed, for the elevation.
           items:
             type: string
             example: ETOPO1
@@ -1360,6 +1369,10 @@ components:
               type: string
               description: The time the HRRR sub-hourly model was last updated.
               example: 2025-11-09 18Z
+            librewxr:
+              type: string
+              description: The time the LibreWXR satellite and radar was last updated.
+              example: 2026-11-28 20:40Z
             rtma_ru:
               type: string
               description: The time the RTMA-RU model was last updated.
@@ -1424,6 +1437,10 @@ components:
               type: string
               description: The time the REPS model was last updated.
               example: 2026-09-18 12Z
+            rdaqa:
+              type: string
+              description: The time the RDAQA model was last updated.
+              example: 2026-11-28 20Z
             raqdps:
               type: string
               description: The time the RAQDPS model was last updated.
@@ -1432,6 +1449,11 @@ components:
               type: string
               description: The time the SILAM model was last updated.
               example: 2026-09-16 00Z
+        nextUpdate:
+          type: integer
+          format: int32
+          description: The UNIX timestamp of when the earliest expected refresh of any of the models used in the response is.
+          example: 1794689280
         nearest-station:
           type: number
           description: Distance to the closest DWD MOSMIX station to your location in kilometres or miles depending on the units. If there are no stations for your location this will return -999.
@@ -1443,7 +1465,7 @@ components:
         version:
           type: string
           description: The version of Pirate Weather used to generate the forecast.
-          example: V2.10.4
+          example: V3.0.0
         sourceIDX:
           type: object
           description: The grid indices and latitude/longitude for available model data, or station metadata for DWD MOSMIX. Only returned when version>1.
@@ -1469,6 +1491,15 @@ components:
                   type: number
                   description: The longitude coordinate for the HRRR model.
                   example: -89.53
+            
+            librewxr:
+              $ref: "#/components/schemas/modelGridPoint"
+              description: The grid point used for LibreWXR.
+              example:
+                x: 2261
+                y: 1317
+                lat: 37.3
+                lon: -89.54
             nbm:
               type: object
               properties:
@@ -1672,6 +1703,14 @@ components:
                 y: 364
                 lat: 44.96
                 lon: -75.01
+            rdaqa:
+              $ref: "#/components/schemas/modelGridPoint"
+              description: The grid point used for RDAQA.
+              example:
+                x: 578
+                y: 225
+                lat: 45.01
+                lon: -74.98
             raqdps:
               $ref: "#/components/schemas/modelGridPoint"
               description: The grid point used for RAQDPS.

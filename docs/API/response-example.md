@@ -98,8 +98,7 @@ This page shows a sample JSON response examples for both the forecast API and th
 				"cloudCover": 0.87,
 				"uvIndex": 0.53,
 				"visibility": 10.96,
-				"ozone": 314.77,
-				"smoke": 0,
+				"ozone": 314.77
 			},
 	    	...
 		]
@@ -121,7 +120,6 @@ This page shows a sample JSON response examples for both the forecast API and th
 			"precipProbability": 1,
 			"precipAccumulation": 7.5957,
 			"precipType": "sleet",
-			"rainIntensityMax": 1.27,
 			"temperatureHigh": 0.04,
 			"temperatureHighTime": 1762704000,
 			"temperatureLow": -1.29,
@@ -173,7 +171,6 @@ This page shows a sample JSON response examples for both the forecast API and th
 			"rtma_ru",
 			"hrrr_0-18",
 			"nbm",
-			"nbm_fire",
 			"ecmwf_ifs",
 			"hrrr_18-48",
 			"gfs",
@@ -184,7 +181,6 @@ This page shows a sample JSON response examples for both the forecast API and th
 			"rtma_ru": "2025-11-09 19:30Z",
 			"hrrr_0-18": "2025-11-09 17Z",
 			"nbm": "2025-11-09 17Z",
-			"nbm_fire": "2025-11-09 12Z",
 			"ecmwf_ifs": "2025-11-09 00Z",
 			"hrrr_18-48": "2025-11-09 12Z",
 			"gfs": "2025-11-09 12Z",
@@ -192,31 +188,31 @@ This page shows a sample JSON response examples for both the forecast API and th
 		},
 		"nearest-station": -999,
 		"units": "ca",
-		"version": "V2.10.4"
+		"version": "V3.0.0"
   	}
 ```
 
 ### Time Machine Request
-The Time Machine uses either archived 1-hour model results (last 10 days) or the [Google ERA5 dataset](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_HOURLY) which is updated weekly and is approximately ten days behind realtime. The forecast request can be extended in several ways by adding parameters to the URL. The full set of URL options is:
+The Time Machine returns historical data from Pirate Weather's own archives. The forecast request can be extended in several ways by adding parameters to the URL. The full set of URL options is:
 
 ```
-      https://timemachine.pirateweather.net/forecast/[apikey]/[latitude],[longitude],[time]?exclude=[excluded]&units=[unit]
-      https://timemachine.pirateweather.net/forecast/[apikey]/[city],[country],[time]?exclude=[excluded]&units=[unit]
+      https://timemachine.pirateweather.net/forecast/[apikey]/[latitude],[longitude],[time]?exclude=[excluded]&units=[unit]&days=[days]&hours=[hours]
+      https://timemachine.pirateweather.net/forecast/[apikey]/[city],[country],[time]?exclude=[excluded]&units=[unit]&days=[days]&hours=[hours]
 ```
 
-Crucially, there's now three different ways a request could be handled:
+Requests are handled based on how old the requested time is:
 
-1. Requests for the last 24 hours use all the sources and are unchanged;
-2. Request for the last 10 days rely only on GFS data (although ECMWF would be easy to add) stored in the zip file on the server;
-3. Requests >10 days rely on Google's ERA5 zarr dataset, which is a perfect source for this sort of application.
+1. Requests for the last 25 hours use the regular forecast sources, except RRFS, DWD MOSMIX and LibreWXR.
+2. Older requests use the [ERA5](../DataSources.md#era5) reanalysis wherever it has data. ERA5 is about 5 days behind real time, so Pirate Weather's GFS history (about 12 days) fills the more recent hours.
+3. Within the continental US URMA domain (which also covers parts of southern Canada), [URMA](../DataSources.md#urma) takes priority for requests less than 10 days old.
 
 The response format is the same as the forecast except:
 
 * The `currently` block will refer to the requested time and not the present time.
-* The `minutely` block is not present except when querying data from the last 24h.
-* The `hourly` block will return data from midnight of the requested day to midnight the next day.
+* The `minutely` block is not included unless `tmextra` is used.
+* The `hourly` block will return data from midnight of the requested day to midnight the next day. Use `hours` (1 to 192) to return a different number of hours.
 * The `day_night` block is not included.
-* The `daily` block will return the data for the current day except when querying data from the last 24h.
+* The `daily` block will return the data for the requested day. Use `days` (1 to 8) to return more days.
 * The `alerts` block is not included.
 * The `flags` block will show the sources used in the request, the requested `units` and the API version.
 
@@ -315,7 +311,7 @@ GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrs
 	"sourceTimes": {},
 	"nearest-station": 0,
 	"units": "ca",
-	"version": "V2.10.4"
+	"version": "V3.0.0"
 	}
 }
 ```
