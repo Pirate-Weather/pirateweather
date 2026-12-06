@@ -56,6 +56,8 @@ Alternatively, I also have a GitHub Sponsorship page set up on my [profile](http
 ## Recent Updates- Fall 2026
 Up to version 3.0.0! As always, details are available in the [changelog](https://docs.pirateweather.net/en/latest/changelog/).
 
+* Removed possible precipitation summaries from showing in the currently summary
+* Fixed satellite `lightningCount` only affecting version 2 summaries per [PR #860](https://github.com/Pirate-Weather/pirate-weather-code/pull/860).
 * Fixed an issue where the minutely preciptation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
 	* The wet bulb temperature is used to determine the type of precipitation if the model doesn't have a type.
 * Changed the precipitation type fallback to use the wet bulb temperatre fallback that CFS does per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).

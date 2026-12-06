@@ -3,7 +3,9 @@
 For a RSS feed of these changes, subscribe using this link: <https://github.com/Pirate-Weather/pirate-weather-code/commits/main.atom>.
 
 ???+ note "Version 3.0"
-	* December 1, 2026, API Version 3.0.0
+	* December 2, 2026, API Version 3.0.0
+		* Removed possible precipitation summaries from showing in the currently summary
+		* Fixed satellite `lightningCount` only affecting version 2 summaries per [PR #860](https://github.com/Pirate-Weather/pirate-weather-code/pull/860).
 		* Fixed an issue where the minutely precipitation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
 			* The wet bulb temperature is used to determine the type of precipitation if the model doesn't have a type.
 		* Changed the precipitation type fallback to use the wet bulb temperature fallback that CFS does per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
