@@ -3,7 +3,10 @@
 For a RSS feed of these changes, subscribe using this link: <https://github.com/Pirate-Weather/pirate-weather-code/commits/main.atom>.
 
 ???+ note "Version 3.0"
-	* December 2, 2026, API Version 3.0.0
+	* December 10, 2026, API Version 3.0.0
+		* Fix days with only possible precipitation always using cloud cover as the icon per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+		* Count hours with unlikely precipitation as foggy or hazy, so days with only possible precipitation can still show fog or haze per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+		* Use `possible mixed precipitation` when mixed precipitation is unlikely or very light, instead of always `mixed precipitation` as per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
 		* Removed possible precipitation summaries from showing in the currently summary
 		* Fixed satellite `lightningCount` only affecting version 2 summaries per [PR #860](https://github.com/Pirate-Weather/pirate-weather-code/pull/860).
 		* Fixed an issue where the minutely precipitation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).

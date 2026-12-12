@@ -56,6 +56,9 @@ Alternatively, I also have a GitHub Sponsorship page set up on my [profile](http
 ## Recent Updates- Fall 2026
 Up to version 3.0.0! As always, details are available in the [changelog](https://docs.pirateweather.net/en/latest/changelog/).
 
+* Fix days with only possible precipitation always using cloud cover as the icon per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+* Count hours with unlikely precipitation as foggy or hazy, so days with only possible precipitation can still show fog or haze per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+* Use `possible mixed precipitation` when mixed precipitation is unlikely or very light, instead of always `mixed precipitation` as per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
 * Removed possible precipitation summaries from showing in the currently summary
 * Fixed satellite `lightningCount` only affecting version 2 summaries per [PR #860](https://github.com/Pirate-Weather/pirate-weather-code/pull/860).
 * Fixed an issue where the minutely preciptation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
