@@ -210,7 +210,7 @@ The response format is the same as the forecast except:
 
 * The `currently` block will refer to the requested time and not the present time.
 * The `minutely` block is not included unless `tmextra` is used.
-* The `hourly` block will return data from midnight of the requested day to midnight the next day. Use `hours` (1 to 192) to return a different number of hours.
+* The `hourly` block will return data from midnight of the requested day for the number of days requested with `days`, so 24 hours per day by default (23 or 25 on a daylight saving time change). Use `hours` (1 to 192) to return a different number of hours; this doesn't change the number of `daily` entries.
 * The `day_night` block is not included.
 * The `daily` block will return the data for the requested day. Use `days` (1 to 8) to return more days.
 * The `alerts` block is not included.

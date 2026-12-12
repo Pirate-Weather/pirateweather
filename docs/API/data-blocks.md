@@ -185,8 +185,8 @@ The daily icon is calculated between 6:00 am and 6:00 am the next day local time
 
 ##### Currently and Hourly:
 
-* **Precipitation:** if the precipitation probability is at least 25% and there is more than 0.02 mm of rain or ice, or at least 0.2 mm of snow (or the matching per-type intensity is above 0.02 mm/h, 0.2 mm/h for snow), then the precipitation type is used. `ice` (freezing rain) is shown as `sleet` and `mixed` is shown as `sleet` unless `icon=pirate` is used. The `currently` icon always uses a probability of 100%.
-	* `thunderstorm` replaces the precipitation icon when a stability score built from CAPE, lifted index, convective inhibition, vertical velocity, K-index, dew point depression and the precipitation probability is high enough. A `lightningCount` above zero also forces `thunderstorm` for the `currently` icon. Full code can be viewed in the [thunderstorm prediction implementation](https://github.com/Pirate-Weather/pirate-weather-code/blob/dev/API/PirateTextHelper.py).
+* **Precipitation:** if the precipitation probability is at least 25% and there is more than 0.02 mm of rain or ice, or at least 0.2 mm of snow (or the matching per-type intensity is above 0.02 mm/h, 0.2 mm/h for snow), then the precipitation type is used. `ice` (freezing rain) is shown as `sleet` and `mixed` is shown as `sleet` unless `icon=pirate` is used. With `icon=pirate`, possible mixed precipitation uses the `possible-sleet-day` or `possible-sleet-night` icon. The `currently` icon always uses a probability of 100%, and precipitation below these amounts is treated as no precipitation rather than possible precipitation.
+	* `thunderstorm` replaces the precipitation icon when a stability score built from CAPE, lifted index, convective inhibition, vertical velocity, K-index, dew point depression and the precipitation probability is high enough. For the `currently` icon, a satellite lightning strike within 15 km (the strikes counted by `lightningCount`) also forces `thunderstorm` when any precipitation is detected, even if it is too light to show on its own. This applies to every API version, even though `lightningCount` itself is only returned with `version=2`. Full code can be viewed in the [thunderstorm prediction implementation](https://github.com/Pirate-Weather/pirate-weather-code/blob/dev/API/PirateTextHelper.py).
 * **Visibility:** fog and mist are only used when winds are below 6.7056 m/s. With the default icon set smoke, mist and haze use the `fog` icon.
 	* `fog` if visibility is less than 1 km and the temperature is within 2°C of the dew point.
 	* `smoke` if visibility is less than 5 km and smoke is at least 25 µg/m<sup>3</sup>.
@@ -210,7 +210,7 @@ With the daily summaries being introduced in version 2.7 the day icon now consid
 
 **Visibility and Wind**
 
-The visibility and wind icons are shown if at least one period has at least half of its hours (or three or more hours for longer periods) with that condition. Visibility uses the same fog, smoke, mist and haze rules as the hourly icon, and is only used in periods without precipitation and with winds below 6.7056 m/s.
+The visibility and wind icons are shown if at least one period has at least half of its hours (or three or more hours for longer periods) with that condition. Visibility uses the same fog, smoke, mist and haze rules as the hourly icon, and is only used in periods with winds below 6.7056 m/s. Hours where precipitation is likely (a probability of 25% or more) and heavier than 0.02 mm/h (0.2 mm/h for snow) don't count towards visibility, so haze or fog can still be shown on a day with only possible precipitation.
 
 * If wind speed is at least 6.7056 m/s, then `wind`.
 
@@ -245,7 +245,7 @@ For additional details, see [issue #3](https://github.com/alexander0042/piratewe
 **Only on `daily`**. The point in which the minimum `liftedIndex` occurs represented in UNIX time.
 
 #### lightningCount
-**Only on `currently`**. The number of lightning strikes within 15 kilometers (~9.3 miles) of the requested location. Missing (-999) outside satellite lightning coverage, and not included in Time Machine requests. Used to override the thunderstorm indices to show a thunderstorm summary and icon if above zero.
+**Only on `currently`**. The number of lightning strikes within 15 kilometers (~9.3 miles) of the requested location. Missing (-999) outside satellite lightning coverage, and not included in Time Machine requests. Nearby strikes override the thunderstorm indices to show a thunderstorm summary and icon when precipitation is detected. This override applies to every API version, even though the field is only returned with `version=2`.
 
 #### liquidAccumulation
 **Only on `hourly`, `day_night` and `daily`**. The amount of liquid precipitation expected to fall over an hour or a day expressed in centimetres or inches depending on the requested `units`. 
