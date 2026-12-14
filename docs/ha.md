@@ -1,6 +1,6 @@
 # Home Assistant Integration Documentation
 
-This integration is designed to replace the defunct Dark Sky integration in Home Assistant with a modified and updated, but fully compatible version that relies on the [Pirate Weather API](https://pirateweather.net/en/latest/) instead!
+This integration is designed to replace the defunct Dark Sky integration in Home Assistant with a modified and updated, but fully compatible version that relies on the [Pirate Weather API](https://docs.pirateweather.net/en/latest/) instead!
 
 While this integration is designed to be compatible with Dark Sky, the underlying code is significantly different. This version is designed to work with more modern versions of Home Assistant, and relies on asyncio, unified data update coordinators, and setup via the UI! A [legacy branch](https://github.com/alexander0042/pirate-weather-ha/tree/Legacy-Dark-Sky) that is a 1:1 replacement for the previous Dark Sky integration is also available, but is not recommended.
 
@@ -31,32 +31,35 @@ There are two methods to install this installation:
 
 ### HACS Configuration
 
-The use to integration, click on the "Add Integration" button on the Integrations page in the Home Assistant Settings and search for Pirate Weather. This will open the add integration UI, shown below.
+To use the integration, click on the "Add Integration" button on the Integrations page in the Home Assistant Settings and search for Pirate Weather. This will open the add integration UI, shown below.
 
-![Integration_Setup_A](https://github.com/alexander0042/pirate-weather-ha/blob/master/Integration_Setup_A.png?raw=true)
+![Integration_Setup_A](https://github.com/Pirate-Weather/pirate-weather-ha/blob/master/Integration_Setup_A.png?raw=true)
 
 - The *API key* can be received from [Apiable](https://pirate-weather.apiable.io), and is only used to track usage and keep my AWS bills reasonable
-- The *Integration Name* is what this weather source will be called. If you want to track the weather at multiple locations, change this. 
 - The *Latitude* and *Longitude* for the forecast.
 - The update interval the forecast (in seconds). Anything below 900 seconds (15 minutes) is not recommended will likely lead to running out of quota.
-- Select if a *Weather Entity* and/or *Sensor Entity* is required
+- Select **Weather entity**, **Sensors**, or **Weather entity and sensors**.
 	- A **Weather Entity** creates the dashboard standard weather card, and can provide a daily and hourly forecast. 
-	- A **Sensor Entity** will create separate sensors for each condition and forecast time. For example, a sensor for the temperature on hour/day 0 (today), hour/day 1, and hour/day 2, for a total of three sensors. If unsure, start with leaving only the Weather Entity selected.
-		- Note that for alerts to work, this needs to be selected, along with "alerts" under the monitored conditions. 
+	- **Sensors** will create separate sensors for each condition and forecast time. For example, a sensor for the temperature on hour/day 0 (today), hour/day 1, and hour/day 2, for a total of three sensors. If unsure, start with only the Weather Entity.
+		- Note that for alerts to work, sensors need to be selected, along with "alerts" under the monitored conditions. 
 		- Note that you must also setup the monitored conditions you would like to create sensors for otherwise no sensors will be created.
-    - Note that if you select a monitored condition but leave the hourly and daily forecast blank it will only create sensors for the current conditions. The exception is the model source times which pull in data from the flags block.
-
-
-![Integration_Setup_B](https://github.com/alexander0042/pirate-weather-ha/blob/master/Integration_Setup_B.png?raw=true)
-
+		- Note that if you select a monitored condition but don't enable the hourly or daily forecasts it will only create sensors for the current conditions. The exception is the model update times which pull in data from the flags block.
 - The language.
-- The days forecast sensors should be created for, in a csv list.
-	- If daily sensor entities need to be created, this is required.
-- The hours forecast sensors should be created for, in a csv list.
-	- If hourly sensors need to be created, this is required.
-- The monitored conditions forecast sensors should be created for.
+- The monitored conditions sensors should be created for. These, and the forecast controls below, appear as soon as sensors are selected.
+- Enable daily forecasts to pick which days to create sensors for (Today, Tomorrow, or later days).
+- Enable hourly forecasts to pick which hours to create sensors for: specific hour offsets, the next N hours, or regular intervals with a start, end, and spacing. Hour offsets run from 0 to 167; 0 means the current forecast hour, while Next N hours starts at 1.
+- A review step shows how many daily and hourly sensors will be created before saving.
+
+![Integration_Setup_B](https://github.com/Pirate-Weather/pirate-weather-ha/blob/master/Integration_Setup_B.png?raw=true)
+
+The collapsed **Advanced** section contains:
+
+- Weather models to exclude from the forecast.
 - If sensor entity values should be rounded to the nearest integer.
+- The API endpoint.
 - And which units the forecast should be in. This integration works with the built-in Home Assistant units; however, this option allows rounding to be used.
+
+New entries are named Pirate Weather automatically. To rename an entry, use its menu under **Settings > Devices & services**. All of these settings, including the API key, can be changed later by opening Pirate Weather under **Settings > Devices & services** and selecting **Configure**.
 
 ### YAML Configuration
 
@@ -72,7 +75,6 @@ weather:
     latitude: Location latitude
     longitude: Location longitude
     mode: "hourly" (default) or "daily"
-    name: Custom name
     
 
 # you can also get a sensor data
@@ -120,6 +122,7 @@ The available sensors for the integration are:
 * Apparent Temperature Low
 * Precip Intensity Max
 * UV Index
+* Air Quality Index
 * Moon Phase
 * Sunrise Time
 * Sunset Time
@@ -128,8 +131,8 @@ The available sensors for the integration are:
 * Alerts
 * Time
 * Fire Index
-* Fire Risk Level
 * Fire Index Max
+* Fire Risk Level
 * Smoke
 * Smoke Max
 * Liquid Accumulation
@@ -138,9 +141,29 @@ The available sensors for the integration are:
 * Daytime High Apparent Temperature Time
 * Overnight Low Apparent Temperature Time
 * Daytime High Temperature Time
-* Daily Low Temperature Time
+* Low Temperature Time
+* HRRR SubH Update Time
+* HRRR 0-18 Update Time
+* NBM Update Time
+* NBM Fire Update Time
+* HRRR 18-48 Update Time
+* GFS Update Time
+* GEFS Update Time
+* Current Day Liquid Accumulation
+* Current Day Snow Accumulation
+* Current Day Ice Accumulation
+* Convective Available Potential Energy
+* Convective Available Potential Energy Max
+* Downward Short-Wave Radiation Flux
+* Downward Short-Wave Radiation Flux Max
+* Rain Intensity
+* Rain Intensity Max
+* Snow Intensity
+* Snow Intensity Max
+* Ice Intensity
+* Ice Intensity Max
 
-Full documentation of the different data points is available here [https://pirateweather.net/en/latest/API/#data-point](https://pirateweather.net/en/latest/API/#data-point). A full list of conditions supported by HA is available here [https://www.home-assistant.io/integrations/weather/#condition-mapping](https://www.home-assistant.io/integrations/weather/#condition-mapping).
+Full documentation of the different data points is available here [https://docs.pirateweather.net/en/latest/API/data-blocks/#data-point](https://docs.pirateweather.net/en/latest/API/data-blocks/#data-point). A full list of conditions supported by HA is available here [https://www.home-assistant.io/integrations/weather/#condition-mapping](https://www.home-assistant.io/integrations/weather/#condition-mapping).
 
 The only data point that is included in HA but not the API is a described Fire Risk Level, converting from the numeric index to a qualitative term following [this approach](https://cwfis.cfs.nrcan.gc.ca/maps/fm3?type=fwih).
 
@@ -150,7 +173,7 @@ The only data point that is included in HA but not the API is a described Fire R
 The default value of 1200 (20 minutes) is fine for most use cases and it's not recommended to go any lower than 900 seconds (15 minutes). The model data that underpins this whole thing has only provides data in 15 minute increments, so while the API interpolates this down to a minute-by-minute data, there isn't much benefit to requesting data faster than that.
 
 ### Can I update my API key or update interval after the initial setup?
-No. The way HA stores the data and sets things up means that it's not possible to update the key/update interval after creation.
+Yes. Open Pirate Weather under **Settings > Devices & services** and select **Configure**. The API key, location, update interval and other settings can all be edited there. Saving validates the API key before applying the settings and reloads the integration automatically, so no Home Assistant restart is needed.
 
 ### After updating to V1.3 I can no longer access forecast attributes directly
 In release 2023.9 HA depreciated the forecast attribute and as a result you are not able to access the forecast attributes directly. In order to access them you need to create a template like the following:
@@ -279,7 +302,7 @@ weather:
       {{return.data}}
 
 rest:
-  resource_template: https://api.pirateweather.net/forecast/<API KEY>/{{ state_attr('sensor.gps', 'latitude') }},{{ state_attr('sensor.gps', 'longitude') }}?units=us&exclude=minutely&exclude=alerts&extend=hourly
+  resource_template: https://api.pirateweather.net/forecast/<API KEY>/{{ state_attr('sensor.gps', 'latitude') }},{{ state_attr('sensor.gps', 'longitude') }}?units=us&exclude=minutely,alerts&extend=hourly
   scan_interval: 300
   sensor:
     - name: "PW_Template_Currently"
