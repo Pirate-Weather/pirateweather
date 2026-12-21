@@ -53,9 +53,17 @@ Alternatively, I also have a GitHub Sponsorship page set up on my [profile](http
 
 <iframe src="https://github.com/sponsors/alexander0042/card" title="Sponsor alexander0042" height="225" width="600" style="border: 0;"></iframe>
 
-## Recent Updates- Fall 2026
+## Recent Updates- Winter 2026
 Up to version 3.0.0! As always, details are available in the [changelog](https://docs.pirateweather.net/en/latest/changelog/).
 
+* Fix HRRR grid bounds off by one (HTTP 500 at HRRR's northern edge) [PR #873](https://github.com/Pirate-Weather/pirate-weather-code/pull/873).
+* Escape alert separators inside the WMO alert text per [PR #870](https://github.com/Pirate-Weather/pirate-weather-code/pull/870).
+	* DWD uses ~ for minimum temperature which split the alert and misaligned the columns
+* Match catalog sources on the agency without its language suffix per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+	* DWD (de-dwd-en vs de-dwd-de), Iran and Kazakhstan alerts were never fetched
+* Merge overlapping alert areas into one alert instead of listing them separately per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+* Fix an issue where non-weather alerts were appearing in the alert list per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+* Fix an issue where the minutely summary wasn't using the `snowIntensity` for snowfall comparisons per [PR #866](https://github.com/Pirate-Weather/pirate-weather-code/pull/866).
 * Fix days with only possible precipitation always using cloud cover as the icon per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
 * Count hours with unlikely precipitation as foggy or hazy, so days with only possible precipitation can still show fog or haze per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
 * Use `possible mixed precipitation` when mixed precipitation is unlikely or very light, instead of always `mixed precipitation` as per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).

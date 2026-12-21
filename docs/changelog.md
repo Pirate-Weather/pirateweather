@@ -3,7 +3,15 @@
 For a RSS feed of these changes, subscribe using this link: <https://github.com/Pirate-Weather/pirate-weather-code/commits/main.atom>.
 
 ???+ note "Version 3.0"
-	* December 10, 2026, API Version 3.0.0
+	* December 21, 2026, API Version 3.0.0
+		* Fix HRRR grid bounds off by one (HTTP 500 at HRRR's northern edge) per [PR #873](https://github.com/Pirate-Weather/pirate-weather-code/pull/873).
+		* Escape alert separators inside the WMO alert text per [PR #870](https://github.com/Pirate-Weather/pirate-weather-code/pull/870).
+			* DWD uses ~ for minimum temperature which split the alert and misaligned the columns
+		* Match catalog sources on the agency without its language suffix per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+			* DWD (de-dwd-en vs de-dwd-de), Iran and Kazakhstan alerts were never fetched
+		* Merge overlapping alert areas into one alert instead of listing them separately per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+		* Fix an issue where non-weather alerts were appearing in the alert list per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+		* Fix an issue where the minutely summary wasn't using the `snowIntensity` for snowfall comparisons per [PR #866](https://github.com/Pirate-Weather/pirate-weather-code/pull/866).
 		* Fix days with only possible precipitation always using cloud cover as the icon per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
 		* Count hours with unlikely precipitation as foggy or hazy, so days with only possible precipitation can still show fog or haze per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
 		* Use `possible mixed precipitation` when mixed precipitation is unlikely or very light, instead of always `mixed precipitation` as per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
