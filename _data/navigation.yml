@@ -7,5 +7,7 @@ main:
     url: /#mcp
   - title: Documentation
     url: https://docs.pirateweather.net/
+  - title: Status
+    url: https://status.pirateweather.net/
   - title: Get an API Key
     url: https://pirate-weather.apiable.io/products/weatherdata/plans
