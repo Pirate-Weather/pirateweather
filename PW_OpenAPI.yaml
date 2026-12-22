@@ -92,7 +92,7 @@ paths:
             example: 8
         - name: hours
           in: query
-          description: For historical requests, return 1 to 192 hours of hourly data. Defaults to days multiplied by 24. This overrides the hourly output length without changing the requested number of daily entries. Ignored for forecast requests.
+          description: For historical requests, return 1 to 192 hours of hourly data. Defaults to days multiplied by 24 (23 or 25 on a daylight saving time change). This overrides the hourly output length without changing the requested number of daily entries. Ignored for forecast requests.
           schema:
             type: integer
             minimum: 1

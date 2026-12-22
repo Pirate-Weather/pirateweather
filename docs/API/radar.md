@@ -78,7 +78,7 @@ https://api.pirateweather.net/librewxr/v2/radar/0/512/6/45.42/-75.70/2/1_1.png
 
 ### Overlays
 
-Add these to the end of a tile's address:
+Add these query parameters to the end of a tile's address:
 
 * `lightning=dots` or `lightning=bolts`: Recent satellite-detected lightning.
 * `arrows=dark` or `arrows=light`: The direction precipitation is moving. Use `dark` on light maps and `light` on dark ones.
