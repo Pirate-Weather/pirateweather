@@ -83,7 +83,7 @@ paths:
                 - cfs
         - name: days
           in: query
-          description: For historical requests, return 1 to 8 days of daily data. Defaults to 1 day. Hourly output defaults to days multiplied by 24 unless hours is supplied.
+          description: For historical requests, return 1 to 8 days of daily data. Defaults to 1 day. Hourly output is 24 hours per day by default (23 or 25 on a daylight saving time change) unless hours is supplied.
           schema:
             type: integer
             minimum: 1
