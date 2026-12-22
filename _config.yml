@@ -29,7 +29,7 @@ footer:
       url: https://github.com/Pirate-Weather
     - label: Status
       icon: fas fa-fw fa-signal
-      url: https://pirateweather.xitoring.io/
+      url: https://status.pirateweather.net/
     - label: Sponsor
       icon: fas fa-fw fa-heart
       url: https://github.com/sponsors/alexander0042
