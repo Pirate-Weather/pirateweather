@@ -123,9 +123,11 @@ MOSMIX provides hourly forecasts for thousands of stations worldwide, though not
 ### Other Sources
 
 #### LibreWXR
-[LibreWXR](https://librewxr.net) is a free, open-source weather radar service. It combines national and regional radar networks, such as NOAA's MRMS in the US, ECCC's radar in Canada, and EUMETNET OPERA in Europe. Where no radar is available, it uses NOAA's satellite-based Enterprise Rain Rate (RRQPE), which covers 60°S to 70°N and updates every 10 minutes. From this observed precipitation, LibreWXR makes a 60-minute nowcast by tracking how the precipitation is moving. It also provides satellite lightning detections.
+[LibreWXR](https://librewxr.net) is a free, open-source weather radar service. It combines national and regional radar networks, such as NOAA's MRMS in the US, ECCC's radar in Canada, and EUMETNET OPERA in Europe. Where no radar is available, it uses NOAA's satellite-based Enterprise Rain Rate (RRQPE), which covers 60°S to 70°N and updates every 10 minutes. From this observed precipitation, LibreWXR makes a 90-minute nowcast by tracking how the precipitation is moving. It also provides satellite lightning detections.
 
 Here, LibreWXR is used for precipitation in the currently and minutely blocks wherever it has coverage, and its satellite lightning is used for `lightningCount` and the current nearest storm distance and bearing. It can be turned off with `exclude=librewxr`.
+
+The radar itself is also available as map tiles: see [Radar Maps](API/radar.md).
 
 **Looking for a weather model that's not listed?** Check the [existing model requests](https://github.com/Pirate-Weather/pirateweather/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22new%20source%22) first. If it hasn't already been requested, submit a [new source request](https://github.com/Pirate-Weather/pirateweather/issues/new?template=new_source.yml).
 

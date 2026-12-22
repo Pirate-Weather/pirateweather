@@ -16,7 +16,8 @@
 * [API repo](https://github.com/alexander0042/pirateweather)
 * [Open Source code repo](https://github.com/Pirate-Weather/pirate-weather-code)
 * [Changelog](https://docs.pirateweather.net/en/latest/changelog/)
-* [Status page](https://pirateweather.xitoring.io/)
+* [Radar maps](API/radar.md)
+* [Status page](https://status.pirateweather.net/)
 
 
 #### Publications and Press
