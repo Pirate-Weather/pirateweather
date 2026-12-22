@@ -34,6 +34,7 @@ nav:
     - 'Data Blocks': 'API/data-blocks.md'
     - 'Air Quality': 'API/air-quality.md'
     - 'Alerts, Flags & Errors': 'API/alerts-flags-errors.md'
+    - 'Radar Maps': 'API/radar.md'
   - 'Try It Now': 'TryItNow.md'
   - 'Check API Usage': 'CheckUsage.md'
   - 'OpenAPI Specification': 'Specification.md'
