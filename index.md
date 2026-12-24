@@ -15,7 +15,7 @@ header:
       url: "https://docs.pirateweather.net/en/latest/TryItNow/"
     - label: "Read the docs"
       url: "https://docs.pirateweather.net/"
-  caption: "Open source · Developer focused · Weather without the black box"
+  caption: "Open source · Free for commercial use · Weather without the black box"
 excerpt: >-
   Weather you can inspect, integrate, and trust. Pirate Weather turns public
   data into a fast, documented API with familiar Dark Sky-compatible responses
@@ -115,7 +115,7 @@ feature_row_ecosystem:
 <div class="pw-proof" aria-label="Pirate Weather platform highlights">
   <div><strong>REST API</strong><span>Forecast and historical weather</span></div>
   <div><strong>MCP Server</strong><span>Tools for applications and agents</span></div>
-  <div><strong>10,000</strong><span>Free calls each month</span></div>
+  <div><strong>10,000</strong><span>Free calls each month, commercial use included</span></div>
   <div><strong>Open Source</strong><span>Run locally or use our cloud endpoint</span></div>
 </div>
 
@@ -187,6 +187,13 @@ feature_row_ecosystem:
 </section>
 
 {% include feature_row id="feature_row_ecosystem" %}
+
+<section id="commercial-use" class="pw-section">
+  <p class="pw-kicker">Commercial use</p>
+  <h2>Yes, you can use it in your product.</h2>
+  <p class="pw-lede">Data from the Pirate Weather API is free to use in commercial apps, websites, products, and services, on the free plan or a paid one. You don't need a separate license or permission.</p>
+  <p class="pw-lede">Many of the agencies behind the data ask for credit, so please name your <a href="https://docs.pirateweather.net/en/latest/DataSources/">data sources</a> where you can. If you run or modify the API's source code yourself, its <a href="https://github.com/Pirate-Weather/pirate-weather-code/blob/main/LICENSE">AGPL license</a> applies.</p>
+</section>
 
 <section class="pw-final-cta">
   <p class="pw-kicker">Start building</p>
