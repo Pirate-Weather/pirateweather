@@ -41,7 +41,10 @@ https://api.pirateweather.net/forecast/{anythingAtAll}/{lat},{lon}
 #### Location
 The location is specified by a latitude (1st) and longitude (2nd) in decimal degrees (ex. `45.42,-75.69`). An unlimited number of decimal places are allowed; however, the API only returns data to the closest 13 km model square, so there's no benefit after 3 digits. While the recommended way to format this field is with positive (North/East) and negative (South/West) degrees, results should be valid when submitting longitudes from 0 to 360, instead of -180 to 180. 
 
-Alternatively, location can be specified by city and country using `[city],[country]` (ex. `Ottawa,Canada`, `New%20York,US` or `Paris,France,1704067200` with a time). Spaces and other special characters in the city name should be URL encoded. The country can be a supported country name or alias, an ISO 3166-1 alpha-2 code such as `US`, `CA`, `GB`, `FR`, or `AU`, or a supported alpha-3 alias. City/country requests use offline geocoding and may be slower or less precise than latitude/longitude requests, so latitude/longitude is still recommended when exact coordinates are available.
+Alternatively, location can be specified by city and country using `[city],[country]` (ex. `Ottawa,Canada`, `Paris,FR` or `Paris,France,1704067200` with a time). Spaces and other special characters in the city name should be URL encoded. The country can be a supported country name or alias, an ISO 3166-1 alpha-2 code such as `US`, `CA`, `GB`, `FR`, or `AU`, or a supported alpha-3 alias. An unknown city returns a HTTP 404 error.
+
+!!! warning "City lookup can return a different place"
+    City names are looked up in a public list of postal code place names, which can match a different place with a similar name. For example, `New%20York,US` and `Chicago,US` currently return small towns in Minnesota and California. Check the `latitude` and `longitude` in the response, and use coordinates whenever you can.
 
 If you are looking for a place to figure out the latitude and longitude, [https://www.latlong.net/](https://www.latlong.net/) is a good starting point.
 
@@ -56,7 +59,7 @@ The time field is optional for the forecast request, but mandatory for a histori
 
 If the time variable is not included, then the current time is used for the request. If a time variable is included, the request is treated as if it was requested at that time. This means that the API will return the forecast data that would have been returned then- so not quite observations, but the last forecast for that date. Results are always returned in UTC time using UNIX timestamps, and internally UNIX time is used for everything, with the exception of calculating where to begin and end the daily data. Also, for checking time format conversions, I found <https://www.silisoftware.com/tools/date.php> to be an invaluable resource.
 
-Starting in API v3 support was added for querying dates in the future instead of returning a HTTP 400 error. Data for the next 8 days is supplied by GFS and beyond that out to 6 months is provided by the CFS. As Dark Sky did, a future time returns the forecast for that whole local day: the `hourly` block runs from local midnight to the next midnight, `daily` has a single entry, and the `minutely`, `day_night` and `alerts` blocks are not included. Times less than an hour in the future are treated as the current time. A request whose local day ends past the forecast horizon returns a HTTP 400 error, as does `exclude=cfs` for days beyond the GFS range.
+Starting in API v3 support was added for querying dates in the future instead of returning a HTTP 400 error. Days up to about 9 days ahead use the regular forecast models, without the short-range sources (RTMA-RU, sub-hourly HRRR and LibreWXR). Days beyond that, out to about 6 months, come from the CFS. As Dark Sky did, a future time returns the forecast for that whole local day: the `hourly` block runs from local midnight to the next midnight, `daily` has a single entry, and the `minutely`, `day_night` and `alerts` blocks are not included. The `currently` block describes the requested time, and `extend` is ignored. Times less than an hour in the future are treated as the current time. A request whose local day ends past the forecast horizon returns a HTTP 400 error, as does `exclude=cfs` for days beyond the regular models' range.
 
 !!! info "Variables"
     CFS does not include UV index, visibility, wind gusts, ozone, smoke, CAPE, lifted index, K-index, vertical velocity, convective inhibition, air quality pollutants, or precipitation type. The API estimates four of these from other CFS fields:
@@ -135,7 +138,7 @@ Some models can also be excluded, which will force data from the fallback source
 *  `cmc` or `cmcmodels` - Excludes all four Canadian models (HRDPS, GDPS, REPS and GEPS).
 *  `librewxr`
 *  `urma` - Only used by Time Machine requests.
-*  `cfs` - Only used by future-date requests past the GFS range, so excluding it limits future dates to about 9 days ahead.
+*  `cfs` - Only used by future-date requests past the regular models' range, so excluding it limits future dates to about 9 days ahead.
 
 #### Blocks
 `blocks=` is an alternative to `exclude` that lists the blocks to return instead of the ones to remove, as a comma-separated list of `currently`, `minutely`, `hourly`, `daily`, `day_night`, `alerts` and `flags`. Every block not listed is excluded, and listing `day_night` is the same as adding `include=day_night_forecast`. An unrecognized block name returns a HTTP 400 error.
@@ -150,12 +153,14 @@ For Time Machine requests, `days=` sets how many local days of `daily` data are 
 If `extend=hourly` is included, hourly data for the next 168 hours will be included, instead of the standard 48! This adds some time (~0.3s) to the response, since additional processing is required.   
 
 #### Version
-If `version>1` is included fields which were not part of the Dark Sky API will be included. These fields are:
+If `version=2` is included, fields which were not part of the Dark Sky API will be included. These fields are:
 
 * **Data points:** `smoke`, `smokeMax`, `smokeMaxTime`, `fireIndex`, `fireIndexMax`, `fireIndexMaxTime`, `feelsLike`, `liquidAccumulation`, `snowAccumulation`, `iceAccumulation`, `dawnTime`, `duskTime`, `currentDayIce`, `currentDayLiquid`, `currentDaySnow`, `lightningCount`, `cape`, `capeMax`, `capeMaxTime`, `solar`, `solarMax`, `solarMaxTime`, `rainIntensity`, `snowIntensity`, `iceIntensity`, `rainIntensityMax`, `snowIntensityMax`, `iceIntensityMax`, `liftedIndex`, `liftedIndexMin`, `liftedIndexMinTime`, `kIndex`, `kIndexMax`, `kIndexMaxTime`, `verticalVelocity`, `verticalVelocityMin`, `verticalVelocityMinTime`, `convectiveInhibition`, `convectiveInhibitionMax`, `convectiveInhibitionMaxTime`, `airQualityIndex`, `airQualityIndexMax`, `airQualityIndexMaxTime`, `airQualityIndexMin` and `airQualityIndexMinTime`.
 * **Flags:** `sourceIDX` (the X/Y and lat/long coordinate for each returned model), `processTime`, `ingestVersion`, `nearestCity`, `nearestCountry` and `nearestSubNational`.
 
-With `version>1` the `ice` and `mixed` precipitation types are also returned; without it they are reported as `sleet`.
+With `version=2` the `ice` and `mixed` precipitation types are also returned; without it they are reported as `sleet`.
+
+`version=2` also changes `apparentTemperature` in the `hourly` block: see [apparentTemperature](data-blocks.md#apparenttemperature).
 
 #### Language
 Added as part of the V2.5 release, this parameter allows you to specify what language the text summaries use. The possible values for language may be:

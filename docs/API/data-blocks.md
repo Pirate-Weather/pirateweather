@@ -44,15 +44,23 @@ A block containing miscellaneous data for the API request.
 ### Data Point
 
 #### apparentTemperature
-Temperature adjusted for wind and humidity, based the [Steadman 1994](http://www.bom.gov.au/jshess/docs/1994/steadman.pdf) approach used by the Australian Bureau of Meteorology. Implemented using the [Breezy Weather approach](https://github.com/breezy-weather/breezy-weather/discussions/1085#discussioncomment-9734935) with solar radiation, which follows this equation:
+Temperature adjusted for wind, humidity and solar radiation, based on the [Steadman 1994](http://www.bom.gov.au/jshess/docs/1994/steadman.pdf) approach used by the Australian Bureau of Meteorology. Implemented using the [Breezy Weather approach](https://github.com/breezy-weather/breezy-weather/discussions/1085#discussioncomment-9734935) with solar radiation, which follows this equation:
 
-$$ AT = Ta + 0.348 × rh / 100 × 6.105 × exp(17.27 × Ta / (237.7 + Ta)) − 0.70 × ws + 0.70 × Q / (ws + 10) − 4.25$$
+$$ AT = Ta + 0.348 × e − 0.70 × ws + 0.70 × Q / (ws + 10) − 4.25 $$
+
+$$ e = rh / 100 × 6.105 × exp(17.27 × Ta / (237.7 + Ta)) $$
 
 - $Ta$ is the ambient temperature in °C
+- $rh$ is the relative humidity in %
 - $ws$ is the wind speed in m/s
-- $Q$ is solar radiation in W/m^2
+- $Q$ is 0.1 × the solar radiation in W/m^2
+
+If no solar radiation is available, $AT = Ta + 0.33 × e − 0.70 × ws − 4.00$ is used instead.
 
 This equation produces results that are similar to heat index and wind chill values.
+
+!!! info "Hourly values without `version=2`"
+    Without `version=2`, `apparentTemperature` in the `hourly` block is not calculated with this equation. It is the weather model's own "feels like" temperature, the same value `version=2` returns as [`feelsLike`](#feelslike), and it can differ from the equation by a few degrees. `currently`, `day_night` and `daily` use the equation with either version.
 
 #### apparentTemperatureMax
 **Only on `daily`**. The maximum "feels like" temperature during a day, from midnight to midnight.
@@ -118,7 +126,7 @@ The temperature the air needs to be cooled to (assuming constant pressure) in or
 **Only on `daily`**. The time of civil dusk, when the sun is 6 degrees below the horizon after sunset. Calculated from [Astral dusk defaults](https://astral.readthedocs.io/en/latest/package.html?highlight=dusk#astral.sun.dusk).
 
 #### feelsLike
-**Only returned when `version>1`**. The apparent temperature from the NBM or GFS models. For future-date hours that only CFS covers, it is calculated from the CFS temperature, humidity, wind and solar radiation.
+**Only returned when `version=2`**. The apparent temperature from the NBM or GFS models. For future-date hours that only CFS covers, it is calculated from the CFS temperature, humidity, wind and solar radiation.
 
 #### fireIndex
 **Only on `currently`, `hourly` and `day_night`.** The [Fosberg Fire Weather Index](https://www.spc.noaa.gov/exper/firecomp/INFO/fosbinfo.html), calculated from temperature, relative humidity, and wind speed. The API converts these inputs internally to the units used by the Fosberg formula, applies the equilibrium moisture model, and returns a 0-100 style index clipped to the API's normal fire index bounds. This index deals only with weather conditions, not fuels, and so a high index area is not necessarily high risk for fires. If any required input is unavailable, this may return -999.
@@ -186,7 +194,7 @@ The daily icon is calculated between 6:00 am and 6:00 am the next day local time
 ##### Currently and Hourly:
 
 * **Precipitation:** if the precipitation probability is at least 25% and there is more than 0.02 mm of rain or ice, or at least 0.2 mm of snow (or the matching per-type intensity is above 0.02 mm/h, 0.2 mm/h for snow), then the precipitation type is used. `ice` (freezing rain) is shown as `sleet` and `mixed` is shown as `sleet` unless `icon=pirate` is used. With `icon=pirate`, possible mixed precipitation uses the `possible-sleet-day` or `possible-sleet-night` icon. The `currently` icon always uses a probability of 100%, and precipitation below these amounts is treated as no precipitation rather than possible precipitation.
-	* `thunderstorm` replaces the precipitation icon when a stability score built from CAPE, lifted index, convective inhibition, vertical velocity, K-index, dew point depression and the precipitation probability is high enough. For the `currently` icon, a satellite lightning strike within 15 km (the strikes counted by `lightningCount`) also forces `thunderstorm` when any precipitation is detected, even if it is too light to show on its own. This applies to every API version, even though `lightningCount` itself is only returned with `version>1`. Full code can be viewed in the [thunderstorm prediction implementation](https://github.com/Pirate-Weather/pirate-weather-code/blob/dev/API/PirateTextHelper.py).
+	* `thunderstorm` replaces the precipitation icon when a stability score built from CAPE, lifted index, convective inhibition, vertical velocity, K-index, dew point depression and the precipitation probability is high enough. For the `currently` icon, a satellite lightning strike within 15 km (the strikes counted by `lightningCount`) also forces `thunderstorm` when any precipitation is detected, even if it is too light to show on its own. This applies to every API version, even though `lightningCount` itself is only returned with `version=2`. Full code can be viewed in the [thunderstorm prediction implementation](https://github.com/Pirate-Weather/pirate-weather-code/blob/dev/API/PirateTextHelper.py).
 * **Visibility:** fog and mist are only used when winds are below 6.7056 m/s. With the default icon set smoke, mist and haze use the `fog` icon.
 	* `fog` if visibility is less than 1 km and the temperature is within 2°C of the dew point.
 	* `smoke` if visibility is less than 5 km and smoke is at least 25 µg/m<sup>3</sup>.
@@ -245,7 +253,7 @@ For additional details, see [issue #3](https://github.com/alexander0042/piratewe
 **Only on `daily`**. The point in which the minimum `liftedIndex` occurs represented in UNIX time.
 
 #### lightningCount
-**Only on `currently`**. The number of lightning strikes within 15 kilometers (~9.3 miles) of the requested location. Missing (-999) outside satellite lightning coverage, and not included in Time Machine requests. Nearby strikes override the thunderstorm indices to show a thunderstorm summary and icon when precipitation is detected. This override applies to every API version, even though the field is only returned with `version>1`.
+**Only on `currently`**. The number of lightning strikes within 15 kilometers (~9.3 miles) of the requested location. Missing (-999) outside satellite lightning coverage, and not included in Time Machine requests. Nearby strikes override the thunderstorm indices to show a thunderstorm summary and icon when precipitation is detected. This override applies to every API version, even though the field is only returned with `version=2`.
 
 #### liquidAccumulation
 **Only on `hourly`, `day_night` and `daily`**. The amount of liquid precipitation expected to fall over an hour or a day expressed in centimetres or inches depending on the requested `units`. 
@@ -301,13 +309,13 @@ The probability of precipitation occurring expressed as a decimal between 0 and 
 You can get a probability >0 with no precipitation. It's because they're sometimes coming from different sources or different models, and the ensemble will sometimes show a chance of something but not confident in any amount. Basically, one is probabilistic, the other deterministic. 
 
 #### precipType
-The type of precipitation occurring. If `precipIntensity` is greater than zero this property will have one of the following values: `rain`, `snow`, or `sleet`. For requests with `version>1`, `ice` and `mixed` are also possible values. If `precipIntensity` is zero, the value will be `none`. `sleet` is defined as ice pellets. Without `version>1`, freezing rain and mixed precipitation are also reported as `sleet`. When a model doesn't provide a precipitation type, the type is `rain` or `snow` based on the wet-bulb temperature. For the `daily` block, the following process is used to assess a type when multiple precipitation types are expected:
+The type of precipitation occurring. If `precipIntensity` is greater than zero this property will have one of the following values: `rain`, `snow`, or `sleet`. For requests with `version=2`, `ice` and `mixed` are also possible values. If `precipIntensity` is zero, the value will be `none`. `sleet` is defined as ice pellets. Without `version=2`, freezing rain and mixed precipitation are also reported as `sleet`. When a model doesn't provide a precipitation type, the type is `rain` or `snow` based on the wet-bulb temperature. For the `daily` block, the following process is used to assess a type when multiple precipitation types are expected:
 
 1. If rain, snow and ice are all forecast, then `mixed`. Otherwise:
 2. If more than 1 mm of ice is forecast, then the type of ice that fell more (`sleet` or `ice`). Otherwise:
 3. Use the type with the most accumulation.
 
-If querying the API with `version>1` then the precipitation types are expanded to include `ice` and `mixed`. The `ice` precipitation type is defined as freezing rain and `mixed` is defined as `rain`, `snow` and `ice` precipitation occurring.
+If querying the API with `version=2` then the precipitation types are expanded to include `ice` and `mixed`. The `ice` precipitation type is defined as freezing rain and `mixed` is defined as `rain`, `snow` and `ice` precipitation occurring.
 
 See [this issue](https://github.com/Pirate-Weather/pirateweather/issues/413) for additional discussion.
 
