@@ -3,7 +3,7 @@
 For a RSS feed of these changes, subscribe using this link: <https://github.com/Pirate-Weather/pirate-weather-code/commits/main.atom>.
 
 ???+ note "Version 3.0"
-	* December XX, 2026, API Version 3.0.2
+	* Upcoming, API Version 3.0.2
 		* Added a [status page](https://status.pirateweather.net) showing the state of each weather model per [PR #882](https://github.com/Pirate-Weather/pirate-weather-code/pull/882)!
 		* Fix the minutely and currently precipitation type showing as `mixed` when the type data has a gap per [PR #881](https://github.com/Pirate-Weather/pirate-weather-code/pull/881).
 			* The type is now `-999` and the minutely summary says the data is unavailable.
@@ -20,10 +20,10 @@ For a RSS feed of these changes, subscribe using this link: <https://github.com/
 		* Updated the MeteoAlarm alert regions per [PR #874](https://github.com/Pirate-Weather/pirate-weather-code/pull/874).
 		* Fix model updates failing when old data couldn't be deleted per [PR #872](https://github.com/Pirate-Weather/pirate-weather-code/pull/872).
 		* `flags.version` still shows `V3.0.0` in this release.
-	* December 21, 2026, API Version 3.0.0
-		* Much faster (100x) historic data retreival using a custom storage backend.
+	* December 20, 2026, API Version 3.0.0
+		* Much faster (100x) historic data retrieval using a custom storage backend.
 		* Dual response servers in Canada and the EU.
-		* Faster responses (<10ms).
+		* Faster responses (<20 ms).
 		* Radar map tiles!
 		* Escape alert separators inside the WMO alert text per [PR #870](https://github.com/Pirate-Weather/pirate-weather-code/pull/870).
 			* DWD uses ~ for minimum temperature which split the alert and misaligned the columns
@@ -60,7 +60,7 @@ For a RSS feed of these changes, subscribe using this link: <https://github.com/
 			* The wet bulb temperature is used instead of typing based on air temperature and the CFS precipitation type will be either `rain` or `snow`.
 			* The visibility is estimated based on humidity, precipitation, wind and precipitation type.
 		* Added support for the Climate Forecast System (CFS) for future forecasts per [PR #835](https://github.com/Pirate-Weather/pirate-weather-code/pull/835).
-			* GFS is used for the first 8 days of data and past that out to 6 months from the current date CFS is used.
+			* The regular forecast models are used for about the first 9 days, and CFS is used past that out to 6 months from the current date.
 			* The CFS long range forecasts are for entertainment purposes only as the model only shows trends and should not be relied on for specific days.
 		* Added a timestamp which shows the earliest time the models will refresh behind the `version=2` query string per [PR #827](https://github.com/Pirate-Weather/pirate-weather-code/pull/827).
 		* Changed the API to return only the list of models that supplied data behind the `version=2` query string per [PR #826](https://github.com/Pirate-Weather/pirate-weather-code/pull/826).
@@ -85,7 +85,7 @@ For a RSS feed of these changes, subscribe using this link: <https://github.com/
 		* Changed the minutely summary to read no precipitation for the hour instead of stating that the current condition will persist for the next hour.
 		* Performance improvements for the summary generation code.
 		* Added thunderstorm indicies to GFS and GDPS models. 
-		* Added RTMA for 48 hour short term history with support for the precipitation product for better current day precipitation.
+		* Added an hourly RTMA ingest with 48 hours of history, including precipitation. It is not used in API responses yet.
 		* Various improvements to the ingest code.
 ??? note "Version 2.10"
 	* November 5, 2026, API Version 2.10.4

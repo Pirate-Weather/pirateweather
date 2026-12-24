@@ -55,7 +55,7 @@ Alternatively, I also have a GitHub Sponsorship page set up on my [profile](http
 <iframe src="https://github.com/sponsors/alexander0042/card" title="Sponsor alexander0042" height="225" width="600" style="border: 0;"></iframe>
 
 ## Recent Updates- Winter 2026
-Up to version 3.0.0! As always, details are available in the [changelog](https://docs.pirateweather.net/en/latest/changelog/).
+Up to version 3.0.1! As always, details are available in the [changelog](https://docs.pirateweather.net/en/latest/changelog/).
 
 * Fix HRRR grid bounds off by one (HTTP 500 at HRRR's northern edge) [PR #873](https://github.com/Pirate-Weather/pirate-weather-code/pull/873).
 * Escape alert separators inside the WMO alert text per [PR #870](https://github.com/Pirate-Weather/pirate-weather-code/pull/870).
@@ -93,7 +93,7 @@ Up to version 3.0.0! As always, details are available in the [changelog](https:/
 	* The wet bulb temperature is used instead of typing based on air temperature and the CFS precipitation type will be either `rain` or `snow`.
 	* The visibility is estimated based on humidity, precipitation, wind and precipitation type.
 * Added support for the Climate Forecast System (CFS) for future forecasts per [PR #835](https://github.com/Pirate-Weather/pirate-weather-code/pull/835).
-	* GFS is used for the first 8 days of data and past that out to 6 months from the current date CFS is used.
+	* The regular forecast models are used for about the first 9 days, and CFS is used past that out to 6 months from the current date.
 	* The CFS long range forecasts are for entertainment purposes only as the model only shows trends and should not be relied on for specific days.
 * Added a timestamp which shows the earliest time the models will refresh behind the `version=2` query string per [PR #827](https://github.com/Pirate-Weather/pirate-weather-code/pull/827).
 * Changed the API to return only the list of models that supplied data behind the `version=2` query string per [PR #826](https://github.com/Pirate-Weather/pirate-weather-code/pull/826).
@@ -118,7 +118,7 @@ Up to version 3.0.0! As always, details are available in the [changelog](https:/
 * Changed the minutely summary to read no precipitation for the hour instead of stating that the current condition will persist for the next hour.
 * Performance improvements for the summary generation code.
 * Added thunderstorm indicies to GFS and GDPS models. 
-* Added RTMA for 48 hour short term history with support for the precipitation product for better current day precipitation.
+* Added an hourly RTMA ingest with 48 hours of history, including precipitation. It is not used in API responses yet.
 * Various improvements to the ingest code.
 
 ## MCP Server
