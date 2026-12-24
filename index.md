@@ -36,7 +36,7 @@ feature_row:
   - icon: "fas fa-cloud"
     title: "Built to scale"
     excerpt: "Hosted infrastructure provides dependable access for apps, dashboards, automations, and community projects."
-    url: "https://pirateweather.xitoring.io/"
+    url: "https://status.pirateweather.net/"
     btn_label: "Check status"
     btn_class: "btn--primary"
   - icon: "fas fa-users"
