@@ -1,6 +1,6 @@
 # Pirate Weather
 
-**Free, open and documented weather forecasts for the whole world.** Pirate Weather turns public weather model and radar data into one fast API, using the same format as Dark Sky.
+**Free, open and documented weather forecasts for the whole world.** Pirate Weather turns public weather model and radar data into one fast API, using the same format as Dark Sky. The data is free to use, including in commercial projects.
 
 **[Get a free API key](https://pirate-weather.apiable.io/)** · [Documentation](https://docs.pirateweather.net/en/latest/) · [API source code](https://github.com/Pirate-Weather/pirate-weather-code) · [Status](https://status.pirateweather.net/)
 
@@ -26,6 +26,13 @@ https://api.pirateweather.net/forecast/<API_KEY>/45.42,-75.69
 ```
 
 [Sign up for a free key](https://pirate-weather.apiable.io/), or see a forecast in your browser at [merrysky.net](https://merrysky.net).
+
+## Can I use it commercially?
+
+**Yes.** You can use data from the Pirate Weather API in commercial apps, websites, products and services, on the free plan or a paid one. You don't need a separate license or permission.
+
+- **Credit the source where you can.** Many of the agencies behind the data, such as ECMWF, ask for credit. The [data sources page](https://docs.pirateweather.net/en/latest/DataSources/) lists them all.
+- **The code is separate.** Using the API puts no conditions on your own code. If you run or modify the [API source code](https://github.com/Pirate-Weather/pirate-weather-code) yourself, its AGPL license applies.
 
 ## Why
 
