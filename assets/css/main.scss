@@ -112,6 +112,20 @@ $footer-background-color: #06111b;
   margin-bottom: 4rem;
 }
 
+.pw-radar {
+  display: block;
+  margin: 0 0 2.5rem;
+}
+
+.pw-radar img {
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+}
+
+.pw-radar figcaption { color: #aebdca; }
+
 .feature__item {
   padding: 0.4rem;
 }
