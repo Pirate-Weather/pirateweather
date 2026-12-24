@@ -2,7 +2,92 @@
 
 For a RSS feed of these changes, subscribe using this link: <https://github.com/Pirate-Weather/pirate-weather-code/commits/main.atom>.
 
-???+ note "Version 2.10"
+???+ note "Version 3.0"
+	* Upcoming, API Version 3.0.2
+		* Added a [status page](https://status.pirateweather.net) showing the state of each weather model per [PR #882](https://github.com/Pirate-Weather/pirate-weather-code/pull/882)!
+		* Fix the minutely and currently precipitation type showing as `mixed` when the type data has a gap per [PR #881](https://github.com/Pirate-Weather/pirate-weather-code/pull/881).
+			* The type is now `-999` and the minutely summary says the data is unavailable.
+		* US alerts now update every 10 minutes instead of every 30 per [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+		* NBM forecasts are often available up to an hour sooner per [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+		* Models that run every 6 or 12 hours are checked again for late runs per [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+			* `nextUpdate` takes these extra checks into account.
+		* Faster MOSMIX, URMA and GEFS updates per [PR #891](https://github.com/Pirate-Weather/pirate-weather-code/pull/891), [PR #892](https://github.com/Pirate-Weather/pirate-weather-code/pull/892) and [PR #896](https://github.com/Pirate-Weather/pirate-weather-code/pull/896).
+		* Alert processing uses much less memory per [PR #886](https://github.com/Pirate-Weather/pirate-weather-code/pull/886) and [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+		* Replaced orjson with meteorjson, which fixes several security issues per [PR #884](https://github.com/Pirate-Weather/pirate-weather-code/pull/884).
+	* December 21, 2026, API Version 3.0.1
+		* Fix HRRR grid bounds off by one (HTTP 500 at HRRR's northern edge) per [PR #873](https://github.com/Pirate-Weather/pirate-weather-code/pull/873).
+			* This affected points just past the edge of the HRRR grid, such as parts of northern Ontario and Manitoba. They now use the other models.
+		* Updated the MeteoAlarm alert regions per [PR #874](https://github.com/Pirate-Weather/pirate-weather-code/pull/874).
+		* Fix model updates failing when old data couldn't be deleted per [PR #872](https://github.com/Pirate-Weather/pirate-weather-code/pull/872).
+		* `flags.version` still shows `V3.0.0` in this release.
+	* December 20, 2026, API Version 3.0.0
+		* Much faster (100x) historic data retrieval using a custom storage backend.
+		* Dual response servers in Canada and the EU.
+		* Faster responses (<20 ms).
+		* Radar map tiles!
+		* Escape alert separators inside the WMO alert text per [PR #870](https://github.com/Pirate-Weather/pirate-weather-code/pull/870).
+			* DWD uses ~ for minimum temperature which split the alert and misaligned the columns
+		* Match catalog sources on the agency without its language suffix per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+			* DWD (de-dwd-en vs de-dwd-de), Iran and Kazakhstan alerts were never fetched
+		* Merge overlapping alert areas into one alert instead of listing them separately per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+		* Fix an issue where non-weather alerts were appearing in the alert list per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
+		* Fix an issue where the minutely summary wasn't using the `snowIntensity` for snowfall comparisons per [PR #866](https://github.com/Pirate-Weather/pirate-weather-code/pull/866).
+		* Fix days with only possible precipitation always using cloud cover as the icon per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+		* Count hours with unlikely precipitation as foggy or hazy, so days with only possible precipitation can still show fog or haze per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+		* Use `possible mixed precipitation` when mixed precipitation is unlikely or very light, instead of always `mixed precipitation` as per [PR #863](https://github.com/Pirate-Weather/pirate-weather-code/pull/863).
+		* Removed possible precipitation summaries from showing in the currently summary
+		* Fixed satellite `lightningCount` only affecting version 2 summaries per [PR #860](https://github.com/Pirate-Weather/pirate-weather-code/pull/860).
+		* Fixed an issue where the minutely precipitation type fallback was always rain outside of the HRRR domain per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
+			* The wet bulb temperature is used to determine the type of precipitation if the model doesn't have a type.
+		* Changed the precipitation type fallback to use the wet bulb temperature fallback that CFS does per [PR #856](https://github.com/Pirate-Weather/pirate-weather-code/pull/856).
+			* The wet bulb temperature is used instead of typing based on air temperature and the precipitation type will be either `rain` or `snow`. This means that between -1C and 1C the type is now no longer always `sleet`.
+		* Fixed an issue where some models had freezing rain classified as `sleet` and `sleet` classified as `ice` per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+		* Fixed an issue where REPS/GEPS accumulation always was classifed as the winning precipitation type per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+			* A day with 1.1 mm of total precipitation with 0.5 mm of `snow` and 0.6 mm of `rain` was classified as 1.1 mm of `ice`. Now 0.5 mm of `snow` is classified under `snow` and 0.6 mm of `rain` is classified as `rain`.
+		* Fix REPS/GEPS type using the average precipitation type per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+			* Each wet member now votes for a precipitation type and the most common type wins. Ties are still broken with average accumulation and the type is mixed if second place has 1/3 of the votes of the winner. This fixes an issue where one member with a high amount of freezing rain caused the type to be ice even if more members are forecasting snow.
+		* Fix the time machine summaries per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+			* The hourly summary is no longer the most common condition for the day and the daily summary now includes 12am-6am.
+		* Fix duplicate alerts per [PR #855](https://github.com/Pirate-Weather/pirate-weather-code/pull/855).
+		* Fix issues with the Malaysia, Vietnam, Israel and Ireland air quality indexes per [PR #852](https://github.com/Pirate-Weather/pirate-weather-code/pull/852).
+		* Use LibreWXR satellite lightning for the nearest storm parameters per [PR #848](https://github.com/Pirate-Weather/pirate-weather-code/pull/848).
+			* `lightningCount` is a new v2 currently field which indicates the number of lightning strikes within 15km of the requested location.
+			* The `lightningCount` field is used to override the stability indicators to show the thunderstorm icon.
+		* Added support for the Regional Deterministic Air Quality Analysis for currenly air quality information per [PR #848](https://github.com/Pirate-Weather/pirate-weather-code/pull/848).
+		* Fix an issue where GEPS and REPS types used the air temperature for precipitation type when precipitation was below 0.5 mm/h per [PR #843](https://github.com/Pirate-Weather/pirate-weather-code/pull/843).
+		* Fix an issue where the daily preipitation type defaulted to `ice` on days where frozen precipitation was mixed with another type per [PR #842](https://github.com/Pirate-Weather/pirate-weather-code/pull/842).
+		* Changed CFS precipitation type to be calculated based on the wet bulb temperature and estimate its visibility per [PR #836](https://github.com/Pirate-Weather/pirate-weather-code/pull/836) and [PR #837](https://github.com/Pirate-Weather/pirate-weather-code/pull/837).
+			* The wet bulb temperature is used instead of typing based on air temperature and the CFS precipitation type will be either `rain` or `snow`.
+			* The visibility is estimated based on humidity, precipitation, wind and precipitation type.
+		* Added support for the Climate Forecast System (CFS) for future forecasts per [PR #835](https://github.com/Pirate-Weather/pirate-weather-code/pull/835).
+			* The regular forecast models are used for about the first 9 days, and CFS is used past that out to 6 months from the current date.
+			* The CFS long range forecasts are for entertainment purposes only as the model only shows trends and should not be relied on for specific days.
+		* Added a timestamp which shows the earliest time the models will refresh behind the `version=2` query string per [PR #827](https://github.com/Pirate-Weather/pirate-weather-code/pull/827).
+		* Changed the API to return only the list of models that supplied data behind the `version=2` query string per [PR #826](https://github.com/Pirate-Weather/pirate-weather-code/pull/826).
+		* Changed the API to return data for future days instead of retuning a HTTP 400 error per [PR #825](https://github.com/Pirate-Weather/pirate-weather-code/pull/825).
+		* Changed the daily precipitation probability to be the share of members with measureable precipitation at any hour per [PR #819](https://github.com/Pirate-Weather/pirate-weather-code/pull/819).
+		* Changed the Canadaian source priority to only include Canada per [PR #805](https://github.com/Pirate-Weather/pirate-weather-code/pull/805).
+		* Fixed an issue where the daily `sleet` type was being overridden per [PR #805](https://github.com/Pirate-Weather/pirate-weather-code/pull/805).
+		* Fixed a few daylight savings bugs per [PR #806](https://github.com/Pirate-Weather/pirate-weather-code/pull/806).
+		* Fixed a few issues with the wind direction handling per [PR #806](https://github.com/Pirate-Weather/pirate-weather-code/pull/806).
+		* Changed the weekly summaries to state other notable conditions if no precipitation is forecast per [PR #806](https://github.com/Pirate-Weather/pirate-weather-code/pull/806).
+		* Changed the current day summary to only consider upcoming hours for the summaries per [PR #806](https://github.com/Pirate-Weather/pirate-weather-code/pull/806).
+			* Conditions that start from current hour and run until the end of the day will use for the rest of the day. If the current time is 1pm and rain is forecast for the rest of the day instead of stating it will start during the afternoon it will use for the rest of the day.
+		* Updated the ECMWF ingest to use the new 0.1 degree data per [PR #803](https://github.com/Pirate-Weather/pirate-weather-code/pull/803).
+		* Changed the Time Machine data source to use our own ERA5 archive per [PR #802](https://github.com/Pirate-Weather/pirate-weather-code/pull/802).
+		* Added experimental support for the Rapid Refresh Forecast System behind the `include=rrfs` flag.
+		* Added LibreWXR as a global precipitation source for the currently and minutely forecasts.
+		* Added support for the new summary texts added in version two of the translations repository per [PR #781](https://github.com/Pirate-Weather/pirate-weather-code/pull/781).
+			* There have been new summaries added to help make the summary text less awkward to read.
+		* Changed the weekly precipitation summaries to be more in-line with the daily precipitation icons. The possible precipitation text is also based on the maximum weekly PoP where there is precipitation.
+		* Changed the daily summaries to run from 6am to 6am like the daily high and low temperatures do.
+			* This means that morning is from 6am to 12pm, afternoon 12pm to 6pm, evening 6pm to 12am and overnight from 12am to 6am the next day.
+		* Changed the minutely summary to read no precipitation for the hour instead of stating that the current condition will persist for the next hour.
+		* Performance improvements for the summary generation code.
+		* Added thunderstorm indicies to GFS and GDPS models. 
+		* Added an hourly RTMA ingest with 48 hours of history, including precipitation. It is not used in API responses yet.
+		* Various improvements to the ingest code.
+??? note "Version 2.10"
 	* November 5, 2026, API Version 2.10.4
 		* chore: Update timezone data to 2026f to fix an incorrect timezone in Cuba per [PR #790](https://github.com/Pirate-Weather/pirate-weather-code/pull/790).
 		* fix: HTTP 500 error when WMO Alerts is missing per [PR #789](https://github.com/Pirate-Weather/pirate-weather-code/pull/789).
