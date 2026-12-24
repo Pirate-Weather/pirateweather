@@ -3,8 +3,28 @@
 For a RSS feed of these changes, subscribe using this link: <https://github.com/Pirate-Weather/pirate-weather-code/commits/main.atom>.
 
 ???+ note "Version 3.0"
-	* December 21, 2026, API Version 3.0.0
+	* December XX, 2026, API Version 3.0.2
+		* Added a [status page](https://status.pirateweather.net) showing the state of each weather model per [PR #882](https://github.com/Pirate-Weather/pirate-weather-code/pull/882)!
+		* Fix the minutely and currently precipitation type showing as `mixed` when the type data has a gap per [PR #881](https://github.com/Pirate-Weather/pirate-weather-code/pull/881).
+			* The type is now `-999` and the minutely summary says the data is unavailable.
+		* US alerts now update every 10 minutes instead of every 30 per [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+		* NBM forecasts are often available up to an hour sooner per [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+		* Models that run every 6 or 12 hours are checked again for late runs per [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+			* `nextUpdate` takes these extra checks into account.
+		* Faster MOSMIX, URMA and GEFS updates per [PR #891](https://github.com/Pirate-Weather/pirate-weather-code/pull/891), [PR #892](https://github.com/Pirate-Weather/pirate-weather-code/pull/892) and [PR #896](https://github.com/Pirate-Weather/pirate-weather-code/pull/896).
+		* Alert processing uses much less memory per [PR #886](https://github.com/Pirate-Weather/pirate-weather-code/pull/886) and [PR #889](https://github.com/Pirate-Weather/pirate-weather-code/pull/889).
+		* Replaced orjson with meteorjson, which fixes several security issues per [PR #884](https://github.com/Pirate-Weather/pirate-weather-code/pull/884).
+	* December 21, 2026, API Version 3.0.1
 		* Fix HRRR grid bounds off by one (HTTP 500 at HRRR's northern edge) per [PR #873](https://github.com/Pirate-Weather/pirate-weather-code/pull/873).
+			* This affected points just past the edge of the HRRR grid, such as parts of northern Ontario and Manitoba. They now use the other models.
+		* Updated the MeteoAlarm alert regions per [PR #874](https://github.com/Pirate-Weather/pirate-weather-code/pull/874).
+		* Fix model updates failing when old data couldn't be deleted per [PR #872](https://github.com/Pirate-Weather/pirate-weather-code/pull/872).
+		* `flags.version` still shows `V3.0.0` in this release.
+	* December 21, 2026, API Version 3.0.0
+		* Much faster (100x) historic data retreival using a custom storage backend.
+		* Dual response servers in Canada and the EU.
+		* Faster responses (<10ms).
+		* Radar map tiles!
 		* Escape alert separators inside the WMO alert text per [PR #870](https://github.com/Pirate-Weather/pirate-weather-code/pull/870).
 			* DWD uses ~ for minimum temperature which split the alert and misaligned the columns
 		* Match catalog sources on the agency without its language suffix per [PR #868](https://github.com/Pirate-Weather/pirate-weather-code/pull/868).
