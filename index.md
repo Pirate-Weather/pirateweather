@@ -20,6 +20,25 @@ excerpt: >-
   Weather you can inspect, integrate, and trust. Pirate Weather turns public
   data into a fast, documented API with familiar Dark Sky-compatible responses
   and modern REST and MCP access.
+feature_row_v3:
+  - icon: "fas fa-satellite-dish"
+    title: "Live radar"
+    excerpt: "Add global radar to any web map, with the past two hours and a 90-minute forecast. Minute-by-minute precipitation now uses radar too."
+    url: "https://docs.pirateweather.net/en/latest/API/radar/"
+    btn_label: "Add radar to a map"
+    btn_class: "btn--primary"
+  - icon: "fas fa-bolt"
+    title: "Lightning fast"
+    excerpt: "A rebuilt data system typically answers a full forecast in less than 20 milliseconds, from servers in Europe and North America."
+    url: "https://docs.pirateweather.net/en/latest/TryItNow/"
+    btn_label: "Try it now"
+    btn_class: "btn--primary"
+  - icon: "fas fa-history"
+    title: "Better historic data"
+    excerpt: "Our own archive goes back to 1940 and updates daily. In the US, the last 10 days use NOAA's detailed 2.5 km analysis."
+    url: "https://docs.pirateweather.net/en/latest/API/response-example/#time-machine-request"
+    btn_label: "Explore historic data"
+    btn_class: "btn--primary"
 feature_row:
   - icon: "fas fa-code"
     title: "Familiar API"
@@ -29,7 +48,7 @@ feature_row:
     btn_class: "btn--primary"
   - icon: "fas fa-globe"
     title: "Global Coverage"
-    excerpt: "Global and regional forecast guidance from NOAA, ECMWF, FMI, and CMC provides broad coverage with local detail where available."
+    excerpt: "More than 20 models from NOAA, ECMWF, Environment Canada, DWD, and FMI provide broad coverage with local detail where available."
     url: "https://docs.pirateweather.net/en/latest/DataSources/"
     btn_label: "View data sources"
     btn_class: "btn--primary"
@@ -51,11 +70,11 @@ feature_row:
     url: "https://docs.pirateweather.net/en/latest/DataSources/#aigfs-aigefs"
     btn_label: "Explore AI models"
     btn_class: "btn--primary"
-  - icon: "fas fa-history"
-    title: "Historic data"
-    excerpt: "Request ERA5 reanalysis data from 1940 onward through the same familiar API format used for current forecasts."
-    url: "https://docs.pirateweather.net/en/latest/API/response-example/#time-machine-request"
-    btn_label: "Explore historic data"
+  - icon: "fas fa-calendar-alt"
+    title: "Seasonal outlook"
+    excerpt: "Ask for any day up to six months ahead, in the same format as a regular forecast. Long-range results show the trend, not a daily forecast."
+    url: "https://docs.pirateweather.net/en/latest/API/#time"
+    btn_label: "Look ahead"
     btn_class: "btn--primary"
 feature_row_mcp:
   - image_path: https://raw.githubusercontent.com/Pirate-Weather/pirateweather/main/docs/images/pw_favicon.png
@@ -99,6 +118,21 @@ feature_row_ecosystem:
   <div><strong>10,000</strong><span>Free calls each month</span></div>
   <div><strong>Open Source</strong><span>Run locally or use our cloud endpoint</span></div>
 </div>
+
+<section id="v3" class="pw-section">
+  <p class="pw-kicker">New in version 3</p>
+  <h2>Live radar, faster forecasts, better history.</h2>
+  <p class="pw-lede">Version 3 rebuilds how Pirate Weather stores and serves its data. It is live now for every API key, with the same address and format.</p>
+</section>
+
+{% include feature_row id="feature_row_v3" %}
+
+<figure class="pw-radar">
+  <img src="{{ '/assets/images/radar-north-america.webp' | relative_url }}" alt="Radar map of North America, with a band of heavy rain along the east coast and snow around the Great Lakes" width="1600" height="900" loading="lazy">
+  <figcaption>Pirate Weather radar over North America, December 24, 2026. Radar by <a href="https://librewxr.net">LibreWXR</a>.</figcaption>
+</figure>
+
+<p class="pw-lede">Version 3 also adds lightning, hourly air quality for Canada and the US, and forecasts for any day up to six months ahead. See <a href="https://docs.pirateweather.net/en/latest/changelog/">everything that changed</a>.</p>
 
 <section id="features" class="pw-section">
   <p class="pw-kicker">Built for practical integration</p>

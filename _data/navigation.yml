@@ -1,4 +1,6 @@
 main:
+  - title: New in v3
+    url: /#v3
   - title: Features
     url: /#features
   - title: Ecosystem
