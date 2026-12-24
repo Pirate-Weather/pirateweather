@@ -22,7 +22,7 @@ The Real-Time Mesoscale Analysis Rapid Update [(RTMA-RU)](https://emc.ncep.noaa.
 RTMA-RU blends a rapidly updating HRRR first guess with whatever observations are available at each 15-minute cycle, the analyses can sometimes show noticeable jumps from one update to the next. Changes in observation availability, timing, or quality—as well as shifts in how strongly the system weights those observations relative to the HRRR first guess—can cause sudden increases or decreases in the analyzed values. These cycle-to-cycle fluctuations are a normal artifact of the rapid-update data assimilation process, and they can appear in any variable, especially in areas with sparse or intermittent observational coverage.
 
 #### RTMA
-The Real-Time Mesoscale Analysis [(RTMA)](https://emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/rtma.php) is NOAA's hourly surface weather analysis. It combines a short-range model first guess with surface and satellite-derived observations using a two-dimensional variational (2DVar) analysis. RTMA is available about an hour after the analysis time and is meant for monitoring current conditions. URMA reruns the same system six hours later to add observations that arrived late.
+The Real-Time Mesoscale Analysis [(RTMA)](https://emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/rtma.php) is NOAA's hourly surface weather analysis. It combines a short-range model first guess with surface and satellite-derived observations using a two-dimensional variational (2DVar) analysis. RTMA is available about an hour after the analysis time and is meant for monitoring current conditions. URMA reruns the same system six hours later to add observations that arrived late. Pirate Weather uses the hourly CONUS RTMA for the most recent hours in the past, until the [URMA](#urma) analysis of the same hour arrives. Current conditions use RTMA-RU.
 
 RTMA provides analyses for the continental US, Hawaii, and Guam at 2.5 km resolution, Alaska at 3 km, and Puerto Rico at 1.25 km. Over the continental US, the first guess is based on a downscaled HRRR forecast. It was historically blended with the 3 km NAM nest, which was retired in November 2026 when RRFS became operational. Fields include temperature, dew point, wind speed and direction, gusts, surface pressure, visibility, cloud cover, ceiling, and precipitation.
 
@@ -31,7 +31,7 @@ The UnRestricted Mesoscale Analysis [(URMA)](https://www.ncei.noaa.gov/access/me
 
 URMA provides analyses for the continental US and Hawaii at 2.5 km resolution, Alaska at 3 km, and Puerto Rico at 1.25 km. Fields include temperature, dew point, wind speed and direction, gusts, surface pressure, visibility, and cloud cover. See [NOAA's RTMA/URMA overview](https://emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/rtma.php) for details of the analysis system.
 
-Pirate Weather uses the continental US URMA grid for Time Machine requests less than 10 days old, where it takes priority over the other historical sources. The ingest job runs at 15 minutes past every hour UTC.
+Pirate Weather uses the continental US URMA grid for Time Machine requests less than 10 days old, where it takes priority over the other historical sources. Each analysis arrives about 7 hours after its hour, so [RTMA](#rtma) fills the hours URMA doesn't cover yet. The ingest job runs at 15 minutes past every hour UTC.
 
 #### NBM
 The National Blend of Models [(NBM)](https://vlab.noaa.gov/web/mdl/nbm) is a calibrated blend of both NOAA and non-NOAA weather models from around the world. Running every hour, with hourly steps for the first 36 hours and 3-hourly steps out to 8 days (192 hours), the NBM produces a forecast that aims to leverage strengths from each of the source models, as well as providing some probabilistic forecasts. Since the RRFS became operational, the NBM uses RRFS and REFS in place of the retired NAM and HiresW models. Pirate Weather uses the 2.5 km CONUS NBM, which is the primary source for most weather elements in the US (in Canada, the Canadian models come first).
@@ -83,7 +83,7 @@ The ECMWF Artificial Intelligence/Integrated Forecasting System [(ECMWF AIFS)](h
 To provide historic weather data, the ECMWF Reanalysis 5 (ERA5) is used. Pirate Weather keeps its own weekly archive of ERA5, copied from the [Google ARCO ERA5 dataset](https://console.cloud.google.com/marketplace/product/bigquery-public-data/arco-era5) and updated daily. Final ERA5 data is about 3 months behind real time, and the preliminary ERA5T data fills in up to about 5 days ago. Details on the Google implementation are available in [their repository](https://github.com/google-research/arco-era5).
 
 !!! info "Historical requests"
-    Time Machine requests use ERA5 wherever it has data. Pirate Weather also keeps about 12 days of GFS history, which fills the recent hours ERA5 doesn't cover yet, and [URMA](#urma) takes priority for requests less than 10 days old within its domain.
+    Time Machine requests use ERA5 wherever it has data. Pirate Weather also keeps about 12 days of GFS history, which fills the recent hours ERA5 doesn't cover yet, and [URMA](#urma) takes priority for requests less than 10 days old within its domain, with [RTMA](#rtma) filling the most recent hours that URMA doesn't cover yet.
 
 ### CMC
 
@@ -237,19 +237,19 @@ Most hourly weather elements use the regional order below, filtered to compatibl
 
 #### Precipitation in Canada, conventional mode
 
-Hourly precipitation uses separate stacks for intensity, probability, type, accumulation, and error.
+Hourly precipitation chooses its source separately for intensity, probability, accumulation, and error. ERA5 is only used by Time Machine requests.
 
 | Parameter | Effective priority |
 | :--- | :--- |
-| precipIntensity | HRDPS > GDPS > NBM > HRRR > ECMWF IFS > GEFS > GFS > DWD MOSMIX > ERA5 > CFS |
-| precipProbability | REPS > GEPS > NBM > ECMWF IFS > GEFS > ERA5 > CFS |
-| precipType | REPS > GEPS > HRDPS > GDPS > NBM > HRRR > ECMWF IFS > GEFS > GFS > DWD MOSMIX > ERA5 > CFS |
-| Precipitation accumulation | HRDPS > REPS > GDPS > GEPS > NBM > HRRR > ECMWF IFS > GFS > GEFS > DWD MOSMIX > ERA5 > CFS |
+| precipIntensity | REPS > GEPS > HRDPS > GDPS > NBM > HRRR > ECMWF IFS > ERA5 > GEFS > GFS > DWD MOSMIX > CFS |
+| precipProbability | REPS > GEPS > NBM > ECMWF IFS > ERA5 > GEFS > CFS |
+| precipType | The model that supplied that hour's precipIntensity |
+| Precipitation accumulation | REPS > GEPS > HRDPS > GDPS > NBM > HRRR > ECMWF IFS > ERA5 > GEFS > GFS > DWD MOSMIX > CFS |
 | precipIntensityError | ECMWF IFS > GEFS > GEPS > REPS > CFS |
 
 #### Precipitation outside Canada, conventional mode
 
-For North America outside Canada, NBM and HRRR lead, followed by ECMWF IFS, GFS/GEFS, GDPS/GEPS, and global fallbacks, subject to each element's source coverage. For global locations, a valid DWD MOSMIX station forecast is considered before ECMWF IFS. GDPS and GEPS follow GFS/GEFS and precede lower-priority sources for the fields they support. CFS is last in every stack. See the linked [source-selection documentation](https://github.com/Pirate-Weather/pirate-weather-code/tree/dev/docs/forecast-source-selection#hourly-daily-and-daynight-precipitation) for the precipitation-specific rules.
+For North America outside Canada, NBM and HRRR lead, followed by ECMWF IFS, GEFS, GFS, GEPS, GDPS, DWD MOSMIX, REPS and HRDPS, subject to each element's source coverage. For global locations, a valid DWD MOSMIX station forecast is considered before ECMWF IFS. The rest of the order is the same, and CFS is last everywhere. See the linked [source-selection documentation](https://github.com/Pirate-Weather/pirate-weather-code/tree/dev/docs/forecast-source-selection#hourly-daily-and-daynight-precipitation) for the precipitation-specific rules.
 
 #### Daily and day/night precipitation probability
 
@@ -291,31 +291,34 @@ Forecasts are saved from NOAA onto the [AWS Public Cloud](https://registry.opend
 
 | Model                | Run Times (UTC) | Delay | Check Times (UTC)    |
 |----------------------|-----------------|-------|-----------------------|
-| GFS                  | 0,6,12,18       | 5:00  | 5,11,17,23            |
-| GEFS                 | 0,6,12,18       | 7:00  | 7,13,19,1             |
-| NBM                  | 0-23            | 1:45  | 1:45-00:45            |
-| HRRR- 48h            | 0,6,12,18       | 2:30  | 2:30,8:30,14:30,20:30 |
+| GFS                  | 0,6,12,18       | 5:00  | 5, 6, 7, 11, 12, 13, 17, 18, 19, 23, 0, 1 |
+| GEFS                 | 0,6,12,18       | 7:00  | 7, 8, 9, 13, 14, 15, 19, 20, 21, 1, 2, 3 |
+| NBM                  | 0-23            | 0:58  | :58 every hour |
+| HRRR- 48h            | 0,6,12,18       | 2:30  | 2:30, 3:30, 4:30, 8:30, 9:30, 10:30, 14:30, 15:30, 16:30, 20:30, 21:30, 22:30 |
 | HRRR- 18h/ SubHourly | 0-23            | 1:45  | 1:45-00:45        	 |
 | RTMA-RU              | 0-23            | 0:25  | :25,:40,:55,:10       |
 | RTMA                 | 0-23            | 0:55  | :55 every hour        |
-| URMA                 | 0-23            | 0:15  | :15 every hour        | 
-| RRFS - SubHourly     | 0-23            | 0:50  | :50 every hour        |
-| RRFS - 18h (CONUS) | 0,3,6,9,12,15,18,21 | 0:50 | :50 every hour |
-| RRFS - 84h (CONUS and North America) | 0,6,12,18 | 0:20 | :20 every hour |
-| ECMWF IFS            | 0,12            | 10:30 | 10:30,22:30           |
+| URMA                 | 0-23            | About 7:15 | :15 every hour |
+| RRFS - SubHourly     | 0-23            | Varies | :50 every hour |
+| RRFS - 18h (CONUS)   | 0,3,6,9,12,15,18,21 | Varies | :50 every hour |
+| RRFS - 84h (CONUS and North America) | 0,6,12,18       | Varies | :20 every hour |
+| ECMWF IFS            | 0,12            | 10:30 | 10:30, 12:30, 22:30, 0:30 |
 | DWD MOSMIX           | 0-23            | 1:00  | 1:00-0:00             |
-| HRDPS                | 0,6,12,18       | 4:00  | 4,10,16,22            |
-| REPS                 | 0,6,12,18       | 4:00  | 4,10,16,22            |
-| GDPS                 | 0,12            | 5:00  | 5,17                  |
-| GEPS                 | 0,12            | 7:00  | 7,19                  |
-| ECMWF AIFS           | 0,6,12,18       | 2:00  | 2,8,14,20             |
-| AIGFS                | 0,6,12,18       | 5:00  | 5,11,17,23            |
-| AIGEFS               | 0,6,12,18       | 2:20  | 2:20,8:20,14:20,20:20 |
-| RAQDPS               | 0,12            | 4:15  | 4:15,16:15            |
+| HRDPS                | 0,6,12,18       | 4:00  | 4, 5, 6, 10, 11, 12, 16, 17, 18, 22, 23, 0 |
+| REPS                 | 0,6,12,18       | 4:00  | 4, 5, 6, 10, 11, 12, 16, 17, 18, 22, 23, 0 |
+| GDPS                 | 0,12            | 5:00  | 5, 6, 7, 17, 18, 19 |
+| GEPS                 | 0,12            | 7:00  | 7, 8, 9, 19, 20, 21 |
+| ECMWF AIFS           | 0,6,12,18       | 8:00  | 8, 9, 10, 14, 15, 16, 20, 21, 22, 2, 3, 4 |
+| AIGFS                | 0,6,12,18       | 5:00  | 5, 6, 7, 11, 12, 13, 17, 18, 19, 23, 0, 1 |
+| AIGEFS               | 0,6,12,18       | 8:20  | 8:20, 9:20, 10:20, 14:20, 15:20, 16:20, 20:20, 21:20, 22:20, 2:20, 3:20, 4:20 |
+| RAQDPS               | 0,12            | 4:15  | 4:15, 5:15, 6:15, 16:15, 17:15, 18:15 |
 | RDAQA                | 0-23            | 0:50  | :50 every hour        |
 | SILAM                | 0               | 38:00 | 14,19 (next day)      |
-| LibreWXR             | 0-23            | 0:10  | every 10 minutes      |
+| LibreWXR             | 0-23            | 0:05  | every 10 minutes |
 | CFS                  | 0               | 12:30 | 12:30,15:30           |
+
+!!! info "Late runs"
+    The delay is from the start of the run to the first check for it. Models that run every 6 or 12 hours are checked again one and two hours later (only after two hours for ECMWF IFS), and hourly models an hour later. A check that finds nothing new exits early.
 
 !!! info "SILAM and CFS ingest"
     Both models have two ingests for the same run to catch late arriving files.

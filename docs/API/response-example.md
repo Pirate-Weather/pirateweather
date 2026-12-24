@@ -4,192 +4,212 @@ This page shows a sample JSON response examples for both the forecast API and th
 
 ### API Response Example
 ```
-	GET https://api.pirateweather.net/forecast/1234567890abcdefghijklmnopqrstuvwxyz/45.42,-74.30?&units=ca
-	"latitude": 45.42,
-	"longitude": -74.3,
+GET https://api.pirateweather.net/forecast/1234567890abcdefghijklmnopqrstuvwxyz/48.38,-89.25?units=ca&include=day_night_forecast
+{
+	"latitude": 48.38,
+	"longitude": -89.25,
 	"timezone": "America/Toronto",
-	"offset": -5,
-	"elevation": 77,
+	"offset": -5.0,
+	"elevation": 189,
 	"currently": {
-		"time": 1762718100,
-		"summary": "Light Snow",
+		"time": 1798135140,
+		"summary": "Flurries",
 		"icon": "snow",
-		"nearestStormDistance": 17.88,
-		"nearestStormBearing": 270,
-		"precipIntensity": 0.5321,
-		"precipProbability": 0.61,
-		"precipIntensityError": 0.159,
+		"nearestStormDistance": 300.0,
+		"nearestStormBearing": 33,
+		"precipIntensity": 0.1278,
+		"precipProbability": 0.72,
+		"precipIntensityError": 0.1061,
 		"precipType": "snow",
-		"temperature": -0.88,
-		"apparentTemperature": -6.77,
-		"dewPoint": -3.5,
-		"humidity": 0.82,
-		"pressure": 1015.24,
-		"windSpeed": 17.73,
-		"windGust": 46.84,
-		"windBearing": 41,
-		"cloudCover": 0.81,
-		"uvIndex": 0.38,
-		"visibility": 16.09,
-		"ozone": 311.75
+		"temperature": -5.9,
+		"apparentTemperature": -9.1,
+		"dewPoint": -7.9,
+		"humidity": 0.84,
+		"pressure": 983.2,
+		"windSpeed": 6.71,
+		"windGust": 39.15,
+		"windBearing": 266,
+		"cloudCover": 1.0,
+		"uvIndex": 0.26,
+		"visibility": 11.97,
+		"ozone": 350.0
 	},
 	"minutely": {
-		"summary": "Flurries for the hour.",
+		"summary": "Light snow for the hour.",
 		"icon": "snow",
 		"data": [
-		{
-			"time": 1762718100,
-			"precipIntensity": 0.5321,
-			"precipProbability": 0.61,
-			"precipIntensityError": 0.159,
-			"precipType": "snow"
-		},
-	   ...
-	  ]
+			{
+				"time": 1798135140,
+				"precipIntensity": 0.1278,
+				"precipProbability": 0.72,
+				"precipIntensityError": 0.1061,
+				"precipType": "snow"
+			},
+			...
+		]
 	},
 	"hourly": {
-		"summary": "Sleet (with a chance of 6–8 cm. of snow) until tomorrow morning and foggy tomorrow afternoon.",
-		"icon": "sleet",
+		"summary": "Light snow until tonight. 1–3 cm of snow expected.",
+		"icon": "snow",
 		"data": [
 			{
-				"time": 1762714800,
+				"time": 1798131600,
 				"summary": "Light Snow",
 				"icon": "snow",
-				"precipIntensity": 0.508,
-				"precipProbability": 0.47,
-				"precipIntensityError": 0.15,
-				"precipAccumulation": 0.2985,
+				"precipIntensity": 0.4332,
+				"precipProbability": 0.81,
+				"precipIntensityError": 0.2706,
+				"precipAccumulation": 0.339,
 				"precipType": "snow",
-				"temperature": -0.49,
-				"apparentTemperature": -7.05,
-				"dewPoint": -3.38,
-				"humidity": 0.81,
-				"pressure": 1015.9,
-				"windSpeed": 21.6,
-				"windGust": 35.28,
-				"windBearing": 50,
-				"cloudCover": 0.93,
-				"uvIndex": 0.52,
-				"visibility": 4.05,
-				"ozone": 313.39
+				"temperature": -5.4,
+				"apparentTemperature": -13.4,
+				"dewPoint": -8.9,
+				"humidity": 0.76,
+				"pressure": 982.24,
+				"windSpeed": 20.14,
+				"windGust": 45.45,
+				"windBearing": 288,
+				"cloudCover": 0.94,
+				"uvIndex": 0.27,
+				"visibility": 4.74,
+				"ozone": 350.0,
+				"nearestStormDistance": 27.8,
+				"nearestStormBearing": 0
 			},
-	    	...
+			...
 		]
 	},
 	"day_night": {
 		"data": [
 			{
-				"time": 1762678800,
-				"summary": "Snow (1–3 cm.) in the afternoon.",
-				"icon": "snow",
-				"precipIntensity": 0.2345,
-				"precipIntensityMax": 1.778,
-				"precipProbability": 0.81,
-				"precipAccumulation": 1.8828,
+				"time": 1798110000,
+				"summary": "Foggy in the morning. Light snow in the afternoon.",
+				"icon": "fog",
+				"precipIntensity": 0.0928,
+				"precipIntensityMax": 0.4332,
+				"precipProbability": 0.86,
+				"precipAccumulation": 0.8397,
 				"precipType": "snow",
-				"temperature": 0.04,
-				"apparentTemperature": -5.22,
-				"dewPoint": -4.69,
-				"humidity": 0.76,
-				"pressure": 1016.93,
-				"windSpeed": 16.62,
-				"windGust": 28.36,
-				"windBearing": 56,
-				"cloudCover": 0.87,
-				"uvIndex": 0.53,
-				"visibility": 10.96,
-				"ozone": 314.77
+				"temperature": -4.15,
+				"apparentTemperature": -11.32,
+				"dewPoint": -8.86,
+				"humidity": 0.77,
+				"pressure": 983.13,
+				"windSpeed": 20.75,
+				"windGust": 45.19,
+				"windBearing": 290,
+				"cloudCover": 0.88,
+				"uvIndex": 0.1,
+				"visibility": 3.46,
+				"ozone": 348.0
 			},
-	    	...
+			...
 		]
 	},
 	"daily": {
-	"summary": "Mixed precipitation today through Wednesday and next Sunday, with high temperatures peaking at 3°C on Thursday.",
-	"icon": "sleet",
-	"data": [
-		{
-			"time": 1762664400,
-			"summary": "Sleet (with a chance of 6–8 cm. of snow) starting in the afternoon.",
-			"icon": "sleet",
-			"sunriseTime": 1762688903,
-			"sunsetTime": 1762723986,
-			"moonPhase": 0.65,
-			"precipIntensity": 0.7514,
-			"precipIntensityMax": 3.81,
-			"precipIntensityMaxTime": 1762732800,
-			"precipProbability": 1,
-			"precipAccumulation": 7.5957,
-			"precipType": "sleet",
-			"temperatureHigh": 0.04,
-			"temperatureHighTime": 1762704000,
-			"temperatureLow": -1.29,
-			"temperatureLowTime": 1762732800,
-			"apparentTemperatureHigh": -5.22,
-			"apparentTemperatureHighTime": 1762704000,
-			"apparentTemperatureLow": -7.92,
-			"apparentTemperatureLowTime": 1762732800,
-			"dewPoint": -3.96,
-			"humidity": 0.81,
-			"pressure": 1015.02,
-			"windSpeed": 15.36,
-			"windGust": 26.74,
-			"windGustTime": 1762725600,
-			"windBearing": 62,
-			"cloudCover": 0.89,
-			"uvIndex": 1.8,
-			"uvIndexTime": 1762704000,
-			"visibility": 9.29,
-			"temperatureMin": -2.81,
-			"temperatureMinTime": 1762664400,
-			"temperatureMax": 0.04,
-			"temperatureMaxTime": 1762704000,
-			"apparentTemperatureMin": -7.92,
-			"apparentTemperatureMinTime": 1762732800,
-			"apparentTemperatureMax": -5.22,
-			"apparentTemperatureMaxTime": 1762704000
-		},
-	    ...
-	  ]
-	}
+		"summary": "Light snow today, with highs reaching -3°C on Saturday.",
+		"icon": "snow",
+		"data": [
+			{
+				"time": 1798088400,
+				"summary": "Light snow until night. 1–3 cm of snow expected.",
+				"icon": "snow",
+				"sunriseTime": 1798120041,
+				"sunsetTime": 1798149963,
+				"moonPhase": 0.51,
+				"precipIntensity": 0.0662,
+				"precipIntensityMax": 0.4332,
+				"precipIntensityMaxTime": 1798131600,
+				"precipProbability": 0.86,
+				"precipAccumulation": 1.2472,
+				"precipType": "snow",
+				"temperatureHigh": -4.15,
+				"temperatureHighTime": 1798113600,
+				"temperatureLow": -8.15,
+				"temperatureLowTime": 1798164000,
+				"apparentTemperatureHigh": -11.32,
+				"apparentTemperatureHighTime": 1798117200,
+				"apparentTemperatureLow": -15.44,
+				"apparentTemperatureLowTime": 1798164000,
+				"dewPoint": -8.37,
+				"humidity": 0.78,
+				"pressure": 985.61,
+				"windSpeed": 20.62,
+				"windGust": 43.31,
+				"windGustTime": 1798142400,
+				"windBearing": 296,
+				"cloudCover": 0.91,
+				"uvIndex": 0.27,
+				"uvIndexTime": 1798131600,
+				"visibility": 4.48,
+				"temperatureMin": -8.15,
+				"temperatureMinTime": 1798164000,
+				"temperatureMax": -0.65,
+				"temperatureMaxTime": 1798088400,
+				"apparentTemperatureMin": -15.44,
+				"apparentTemperatureMinTime": 1798164000,
+				"apparentTemperatureMax": -7.01,
+				"apparentTemperatureMaxTime": 1798088400
+			},
+			...
+		]
+	},
 	"alerts": [
 		{
-			"title": "avertissement de neige en vigueur",
+			"title": "yellow warning - winter storm - in effect",
 			"regions": [
-				"secteur de Soulanges"
+				"City of Thunder Bay"
 			],
 			"severity": "Moderate",
-			"time": 1762704172,
-			"expires": 1762761772,
-			"description": "Première bordée de neige de la saison\n\nQuoi : jusqu'à 10 centimètres de neige sont possibles\n\nQuand : d'aujourd'hui à tard ce soir\n\nOù : sud de la province\n\nInformations supplémentaires :\nLa neige pourrait devenir mêlée de grésil par moments. Un court épisode de pluie verglaçante est possible ce soir. Les précipitations se changeront en pluie tard ce soir.\n\nCes conditions pourraient rendre les routes enneigées et glissantes, compliquant ainsi les déplacements dimanche et lundi.\n\n###\n\nLa visibilité sera probablement réduite par moments.\n\nUn avertissement de neige est émis lorsqu’on prévoit des impacts significatifs en raison d’une accumulation de neige.\n\nVeuillez continuer à surveiller les alertes et les prévisions émises par Environnement Canada. Pour signaler du temps violent, envoyez un courriel à meteoQC@ec.gc.ca ou publiez un message sur X en utilisant #meteoqc.",
-			"uri": "https://severeweather.wmo.int/v2/cap-alerts/ca-msc-xx/2025/11/09/16/09/12-3372a8228b861e43112cdf50691d180.xml"
-		},
-	]
+			"time": 1798125201,
+			"expires": 1798164081,
+			"description": "Hazardous winter conditions are expected.\n\nWhat:\nReduced visibility in heavy snow and blowing snow.\nAdditional 5 to 10 cm snowfall today.\n\nWhen:\nEnding this evening.\n\nAdditional information:\nFor some areas including the City of Thunder Bay, several hours of mixed precipitation has reduced total snowfall amounts. Strong northerly winds gusting up to 60 km/h could reduce visibility in blowing snow today.\n\n###\n\nTravel will likely be hazardous. Roads and walkways will likely be difficult to navigate. Road closures are possible. Local utility outages are likely.\n\nPlease continue to monitor alerts and forecasts issued by Environment Canada. To report severe weather, send an email to ONstorm@ec.gc.ca or post reports on social media using #ONStorm.",
+			"uri": "http://capcp2.naad-adna.pelmorex.com/2026-12-24/2026_12_24T15_13_21_00_00Iurn_oid_2.49.0.1.124.3177565354.2026.xml"
+		}
+	],
 	"flags": {
 		"sources": [
 			"ETOPO1",
 			"hrrrsubh",
+			"librewxr",
 			"rtma_ru",
 			"hrrr_0-18",
 			"nbm",
+			"dwd_mosmix",
 			"ecmwf_ifs",
 			"hrrr_18-48",
 			"gfs",
-			"gefs"
+			"gefs",
+			"hrdps",
+			"gdps",
+			"geps",
+			"reps",
+			"raqdps",
+			"silam"
 		],
 		"sourceTimes": {
-			"hrrr_subh": "2025-11-09 17Z",
-			"rtma_ru": "2025-11-09 19:30Z",
-			"hrrr_0-18": "2025-11-09 17Z",
-			"nbm": "2025-11-09 17Z",
-			"ecmwf_ifs": "2025-11-09 00Z",
-			"hrrr_18-48": "2025-11-09 12Z",
-			"gfs": "2025-11-09 12Z",
-			"gefs": "2025-11-09 12Z"
+			"hrrr_subh": "2026-12-24 16Z",
+			"librewxr": "2026-12-24 17:50Z",
+			"rtma_ru": "2026-12-24 17:15Z",
+			"hrrr_0-18": "2026-12-24 16Z",
+			"nbm": "2026-12-24 16Z",
+			"dwd_mosmix": "2026-12-24 16Z",
+			"ecmwf_ifs": "2026-12-24 00Z",
+			"hrrr_18-48": "2026-12-24 12Z",
+			"gfs": "2026-12-24 12Z",
+			"gefs": "2026-12-24 06Z",
+			"hrdps": "2026-12-24 12Z",
+			"gdps": "2026-12-24 12Z",
+			"geps": "2026-12-24 00Z",
+			"reps": "2026-12-24 12Z",
+			"raqdps": "2026-12-24 12Z",
+			"silam": "2026-12-23 00Z"
 		},
-		"nearest-station": -999,
+		"nearest-station": 5.29,
 		"units": "ca",
 		"version": "V3.0.0"
-  	}
+	}
+}
 ```
 
 ### Time Machine Request
@@ -202,9 +222,9 @@ The Time Machine returns historical data from Pirate Weather's own archives. The
 
 Requests are handled based on how old the requested time is:
 
-1. Requests for the last 25 hours use the regular forecast sources, except RRFS, DWD MOSMIX and LibreWXR.
-2. Older requests use the [ERA5](../DataSources.md#era5) reanalysis wherever it has data. ERA5 is about 5 days behind real time, so Pirate Weather's GFS history (about 12 days) fills the more recent hours.
-3. Within the continental US URMA domain (which also covers parts of southern Canada), [URMA](../DataSources.md#urma) takes priority for requests less than 10 days old.
+1. For a time in the last 25 hours, you can send the request to `api.pirateweather.net` instead, which answers from the regular forecast sources. Requests to `timemachine.pirateweather.net` never use them, however recent the time is.
+2. Time Machine requests use the [ERA5](../DataSources.md#era5) reanalysis wherever it has data. ERA5 is about 5 days behind real time, so Pirate Weather's GFS history (about 12 days) fills the more recent hours.
+3. Within the continental US URMA domain (which also covers parts of southern Canada), [URMA](../DataSources.md#urma) takes priority for requests less than 10 days old. URMA is about 7 hours behind real time, so [RTMA](../DataSources.md#rtma) fills the most recent hours.
 
 The response format is the same as the forecast except:
 
@@ -220,12 +240,13 @@ When requesting data from the PW archive, the optional `tmextra` query parameter
 
 ## Response
 ```
-GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrstuvwxyz/45.42,-74.30,1654056000?&units=ca
+GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrstuvwxyz/45.42,-74.30,1654056000?units=ca
 {
   "latitude": 45.42,
   "longitude": -74.3,
   "timezone": "America/Toronto",
   "offset": -4.0,
+  "elevation": 0,
   "currently": {
     "time": 1654056000,
 	"summary": "Overcast",
@@ -239,9 +260,12 @@ GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrs
 	"windSpeed": 15.23,
 	"windGust": 24.4,
 	"windBearing": 72,
-	"cloudCover": 1
+	"cloudCover": 1,
+	"ozone": 316
   },
   "hourly": {
+    "summary": "Rain starting in the morning.",
+    "icon": "rain",
     "data": [
       {
         "time": 1654056000,
@@ -263,10 +287,12 @@ GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrs
     ]
   },
   "daily": {
+    "summary": "Rain starting in the morning.",
+    "icon": "rain",
     "data": [
       {
         "time": 1654056000,
-		"summary": "Rain throughout the day.",
+		"summary": "Rain starting in the morning.",
 		"icon": "rain",
 		"sunriseTime": 1654074749,
 		"sunsetTime": 1654130288,
@@ -276,7 +302,6 @@ GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrs
 		"precipIntensityMaxTime": 1654088400,
 		"precipAccumulation": 0.7526,
 		"precipType": "rain",
-		"rainIntensityMax": 2.9816,
 		"temperatureHigh": 16.37,
 		"temperatureHighTime": 1654102800,
 		"temperatureLow": 12.39,
@@ -309,7 +334,7 @@ GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrs
 		"era5"
 	],
 	"sourceTimes": {},
-	"nearest-station": 0,
+	"nearest-station": -999,
 	"units": "ca",
 	"version": "V3.0.0"
 	}
