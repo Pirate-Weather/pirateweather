@@ -207,7 +207,7 @@ GET https://api.pirateweather.net/forecast/1234567890abcdefghijklmnopqrstuvwxyz/
 		},
 		"nearest-station": 5.29,
 		"units": "ca",
-		"version": "V3.0.0"
+		"version": "V3.0.2"
 	}
 }
 ```
@@ -336,7 +336,7 @@ GET https://timemachine.pirateweather.net/forecast/1234567890abcdefghijklmnopqrs
 	"sourceTimes": {},
 	"nearest-station": -999,
 	"units": "ca",
-	"version": "V3.0.0"
+	"version": "V3.0.2"
 	}
 }
 ```

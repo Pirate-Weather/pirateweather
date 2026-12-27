@@ -4,6 +4,7 @@ For a RSS feed of these changes, subscribe using this link: <https://github.com/
 
 ???+ note "Version 3.0"
 	* December 24, 2026, API Version 3.0.2
+		* Fixed Time Machine responses not returning elevation per [PR #901](https://github.com/Pirate-Weather/pirate-weather-code/pull/901)
 		* Added a [status page](https://status.pirateweather.net) showing the state of each weather model per [PR #882](https://github.com/Pirate-Weather/pirate-weather-code/pull/882)!
 		* Fix the minutely and currently precipitation type showing as `mixed` when the type data has a gap per [PR #881](https://github.com/Pirate-Weather/pirate-weather-code/pull/881).
 			* The type is now `-999` and the minutely summary says the data is unavailable.
